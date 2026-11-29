@@ -300,9 +300,99 @@
       .grid-2 { grid-template-columns: 1fr; }
       .kpi-value { font-size: 20px; }
     }
+  
+    /* Animaciones de carga, spinners y notificaciones (Toast) */
+    @keyframes fdaSpin {
+      to { transform: rotate(360deg); }
+    }
+    .btn-spinner {
+      width: 13px; height: 13px; border-radius: 50%;
+      border: 2px solid currentColor; border-right-color: transparent;
+      display: inline-block; animation: fdaSpin 0.65s linear infinite;
+      vertical-align: middle;
+    }
+    .btn.is-loading {
+      opacity: 0.78; cursor: wait; pointer-events: none;
+    }
+    .status-dot.pulsing {
+      animation: fdaDotPulse 1s ease-in-out infinite;
+    }
+    @keyframes fdaDotPulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.4); opacity: 0.55; }
+    }
+    .top-progress-bar {
+      position: fixed; top: 0; left: 0; height: 3px; width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      z-index: 200; transition: width 0.25s ease, opacity 0.3s ease;
+      opacity: 0; pointer-events: none;
+    }
+    .top-progress-bar.active {
+      opacity: 1;
+    }
+    .toast-stack {
+      position: fixed; right: 20px; bottom: 20px; z-index: 220;
+      display: flex; flex-direction: column; gap: 8px; max-width: 360px;
+    }
+    .toast-item {
+      background: var(--surface); color: var(--text);
+      border: 1px solid var(--border); border-left: 4px solid var(--primary);
+      border-radius: 10px; padding: 10px 14px; font-size: 13px;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.14);
+      display: flex; align-items: center; gap: 10px;
+      animation: fdaToastIn 0.2s ease-out;
+    }
+    .toast-item.warn { border-left-color: var(--warning); }
+    .toast-item.error { border-left-color: var(--danger); }
+    @keyframes fdaToastIn {
+      from { transform: translateY(10px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+  
+    /* Tooltips flotantes estilizados (reemplazan el retraso del title nativo) */
+    .fda-tooltip {
+      position: fixed;
+      z-index: 300;
+      max-width: 280px;
+      padding: 8px 11px;
+      border-radius: 8px;
+      background: #232120;
+      color: #fff;
+      font-size: 12px;
+      line-height: 1.38;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.14s ease, transform 0.14s ease;
+    }
+    .fda-tooltip.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .fda-tooltip::after {
+      content: "";
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      margin-left: -5px;
+      border-width: 5px;
+      border-style: solid;
+      border-color: #232120 transparent transparent transparent;
+    }
+    .fda-tooltip.below::after {
+      top: auto;
+      bottom: 100%;
+      border-color: transparent transparent #232120 transparent;
+    }
+
   </style>
 </head>
 <body>
+  <div id="topProgressBar" class="top-progress-bar"></div>
+  <div id="toastStack" class="toast-stack" aria-live="polite"></div>
+
 
   <!-- TOPBAR -->
   <header class="topbar">
@@ -1225,6 +1315,65 @@
       pendingDelete: null,
       duplicateConfirmed: false
     };
+
+
+    /* ==========================================================================
+       FEEDBACK VISUAL: SPINNERS EN BOTONES, BARRA DE PROGRESO Y TOASTS
+       ========================================================================== */
+    let _progressTimer = null;
+    function setTopProgress(active, pct = 0) {
+      const bar = document.getElementById('topProgressBar');
+      if (!bar) return;
+      clearInterval(_progressTimer);
+      if (!active) {
+        bar.style.width = '100%';
+        setTimeout(() => {
+          bar.classList.remove('active');
+          bar.style.width = '0%';
+        }, 280);
+        return;
+      }
+      bar.classList.add('active');
+      bar.style.width = (pct || 25) + '%';
+      let cur = pct || 25;
+      _progressTimer = setInterval(() => {
+        cur = Math.min(88, cur + Math.random() * 14);
+        bar.style.width = cur + '%';
+      }, 240);
+    }
+
+    function setButtonLoading(btn, isLoading, loadingText = 'Procesando...') {
+      if (!btn) return;
+      if (isLoading) {
+        if (!btn.dataset.origHtml) btn.dataset.origHtml = btn.innerHTML;
+        btn.classList.add('is-loading');
+        btn.disabled = true;
+        btn.innerHTML = `<span class="btn-spinner"></span> <span>${escapeHtml(loadingText)}</span>`;
+      } else {
+        btn.classList.remove('is-loading');
+        btn.disabled = false;
+        if (btn.dataset.origHtml) {
+          btn.innerHTML = btn.dataset.origHtml;
+          delete btn.dataset.origHtml;
+        }
+      }
+    }
+
+    function showToast(message, type = 'info', durationMs = 3400) {
+      const stack = document.getElementById('toastStack');
+      if (!stack) return;
+      const el = document.createElement('div');
+      el.className = 'toast-item ' + (type || 'info');
+      const icon = type === 'error' ? '❌' : type === 'warn' ? '⚠️' : '✅';
+      el.innerHTML = `<span>${icon}</span><span>${escapeHtml(message)}</span>`;
+      stack.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(6px)';
+        el.style.transition = 'all 0.2s ease';
+        setTimeout(() => el.remove(), 220);
+      }, durationMs);
+    }
 
     /* ==========================================================================
        DATOS DE EJEMPLO PARA MODO DEMO
@@ -3203,3 +3352,146 @@
   </script>
 </body>
 </html>
+
+  <script>
+
+    /* ==========================================================================
+       SISTEMA DE TOOLTIPS FLOTANTES INSTANTÁNEOS
+       ========================================================================== */
+    (function initFdaTooltips() {
+      const tip = document.createElement('div');
+      tip.id = 'fdaFloatingTooltip';
+      tip.className = 'fda-tooltip';
+      tip.setAttribute('role', 'tooltip');
+      document.body.appendChild(tip);
+
+      let activeTarget = null;
+      let hideTimer = null;
+
+      function positionTooltip(el) {
+        const rect = el.getBoundingClientRect();
+        tip.classList.remove('below');
+        tip.style.left = '0px';
+        tip.style.top = '0px';
+
+        const tipRect = tip.getBoundingClientRect();
+        let left = rect.left + rect.width / 2 - tipRect.width / 2;
+        left = Math.max(10, Math.min(window.innerWidth - tipRect.width - 10, left));
+
+        let top = rect.top - tipRect.height - 8;
+        if (top < 10) {
+          top = rect.bottom + 8;
+          tip.classList.add('below');
+        }
+
+        tip.style.left = Math.round(left) + 'px';
+        tip.style.top = Math.round(top) + 'px';
+      }
+
+      function showForElement(el) {
+        if (!el || !el.dataset || !el.dataset.tipText) return;
+        clearTimeout(hideTimer);
+        activeTarget = el;
+        tip.textContent = el.dataset.tipText;
+        tip.classList.add('visible');
+        positionTooltip(el);
+      }
+
+      function hideTooltip(immediate = false) {
+        clearTimeout(hideTimer);
+        if (immediate) {
+          activeTarget = null;
+          tip.classList.remove('visible');
+          return;
+        }
+        hideTimer = setTimeout(() => {
+          activeTarget = null;
+          tip.classList.remove('visible');
+        }, 70);
+      }
+
+      function findTipElement(node) {
+        let cur = node;
+        while (cur && cur !== document.body) {
+          if (cur.hasAttribute && cur.hasAttribute('title')) {
+            const t = cur.getAttribute('title');
+            if (t && t.trim()) {
+              cur.dataset.tipText = t.trim();
+              cur.removeAttribute('title');
+            }
+          }
+          if (cur.dataset && cur.dataset.tipText) return cur;
+          cur = cur.parentElement;
+        }
+        return null;
+      }
+
+      document.addEventListener('mouseover', (e) => {
+        const el = findTipElement(e.target);
+        if (el && el !== activeTarget) showForElement(el);
+      });
+
+      document.addEventListener('mouseout', (e) => {
+        if (!activeTarget) return;
+        const related = e.relatedTarget ? findTipElement(e.relatedTarget) : null;
+        if (related !== activeTarget) hideTooltip(false);
+      });
+
+      document.addEventListener('focusin', (e) => {
+        const el = findTipElement(e.target);
+        if (el) showForElement(el);
+      });
+
+      document.addEventListener('focusout', () => hideTooltip(false));
+      window.addEventListener('scroll', () => { if (activeTarget) positionTooltip(activeTarget); }, true);
+      window.addEventListener('resize', () => { if (activeTarget) positionTooltip(activeTarget); });
+      document.addEventListener('click', () => hideTooltip(true));
+    })();
+
+    const _origLoadInitialDataV6 = loadInitialData;
+    loadInitialData = async function(forceRefresh = false) {
+      const refreshBtn = document.querySelector('button[onclick*="loadInitialData"]');
+      const dot = document.querySelector('#connStatusPill .status-dot');
+      const txt = document.getElementById('connStatusText');
+      if (dot) dot.classList.add('pulsing');
+      if (txt && !state.demoMode) txt.textContent = forceRefresh ? 'Actualizando...' : 'Conectando...';
+      setButtonLoading(refreshBtn, true, forceRefresh ? 'Actualizando...' : 'Cargando...');
+      setTopProgress(true, 30);
+      try {
+        await _origLoadInitialDataV6(forceRefresh);
+        if (forceRefresh) showToast('Datos actualizados correctamente.', 'info');
+      } finally {
+        setTopProgress(false);
+        setButtonLoading(refreshBtn, false);
+        if (dot) dot.classList.remove('pulsing');
+        updateConnectionUI();
+      }
+    };
+
+    const _origSubmitMovV7 = submitMovimiento;
+    submitMovimiento = async function(e) {
+      const btn = document.getElementById('btnSaveMovimiento');
+      const queueBefore = getOfflineQueue().length;
+      setButtonLoading(btn, true, 'Guardando...');
+      setTopProgress(true, 35);
+      try {
+        await _origSubmitMovV7(e);
+        const dupBox = document.getElementById('duplicateWarningBox');
+        const isDupPrompt = dupBox && !dupBox.classList.contains('hidden');
+        const modalStillOpen = document.getElementById('modalMovimiento').classList.contains('open');
+        if (!isDupPrompt && !modalStillOpen) {
+          if (getOfflineQueue().length > queueBefore) {
+            showToast('Guardado en cola offline (se sincronizará luego).', 'warn');
+          } else {
+            showToast('Movimiento guardado y sincronizado.', 'info');
+          }
+        }
+      } catch (err) {
+        showToast('Error al guardar: ' + (err && err.message ? err.message : err), 'error');
+      } finally {
+        setTopProgress(false);
+        setButtonLoading(btn, false);
+      }
+    };
+
+  </script>
