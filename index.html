@@ -1237,6 +1237,77 @@
     </div>
   </div>
 
+
+  <!-- ========================================================================
+       MODAL: EDITAR PROYECTO
+       ======================================================================== -->
+  <div id="modalEditarProyecto" class="modal-backdrop">
+    <div class="modal" style="max-width:480px;">
+      <div class="modal-header">
+        <h3>Editar Proyecto</h3>
+        <button class="btn btn-sm" onclick="closeModal('modalEditarProyecto')">✕</button>
+      </div>
+      <form onsubmit="submitEditarProyecto(event)">
+        <input type="hidden" id="editPrjId" />
+        <input type="hidden" id="editPrjOldNombre" />
+        <div class="form-field" style="margin-bottom:10px;">
+          <label>Nombre del Proyecto</label>
+          <input type="text" id="editPrjNombre" required />
+        </div>
+        <div class="form-field" style="margin-bottom:10px;">
+          <label>Reparto por defecto</label>
+          <select id="editPrjReparto">
+            <option value="Proporcional">Proporcional</option>
+            <option value="Personalizado">Personalizado</option>
+            <option value="50/50">50/50</option>
+            <option value="Personal_Yeri">Personal Yeri (100%)</option>
+            <option value="Personal_Fati">Personal Fati (100%)</option>
+          </select>
+        </div>
+        <div class="form-field" style="margin-bottom:10px;">
+          <label>Presupuesto Total ($ — 0 si es abierto)</label>
+          <input type="number" id="editPrjPresupuesto" step="0.01" min="0" value="0" />
+        </div>
+        <div class="form-field" style="margin-bottom:10px;">
+          <label>Estado</label>
+          <select id="editPrjEstado">
+            <option value="Activo">Activo</option>
+            <option value="Cerrado">Cerrado</option>
+          </select>
+        </div>
+        <div class="form-field" style="margin-bottom:10px;">
+          <label>Notas</label>
+          <input type="text" id="editPrjNotas" placeholder="Descripción breve" />
+        </div>
+        <label style="display:flex; align-items:center; gap:6px; font-size:13px; cursor:pointer;">
+          <input type="checkbox" id="editPrjUpdateMovs" checked />
+          Actualizar el nombre en los movimientos ya cargados si cambiaste el nombre
+        </label>
+        <div class="modal-footer">
+          <button type="button" class="btn" onclick="closeModal('modalEditarProyecto')">Cancelar</button>
+          <button type="submit" id="btnSaveEditProyecto" class="btn btn-primary">💾 Guardar Cambios</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL: CONFIRMACIÓN SEGURA (CERRAR / RE-ABRIR / PAPELERA / RESTAURAR)
+       ======================================================================== -->
+  <div id="modalConfirmSeguro" class="modal-backdrop">
+    <div class="modal" style="max-width:440px;">
+      <div class="modal-header">
+        <h3 id="confirmSeguroTitle">¿Estás segura?</h3>
+        <button class="btn btn-sm" onclick="closeModal('modalConfirmSeguro')">✕</button>
+      </div>
+      <p id="confirmSeguroMsg" style="font-size:14px; margin-bottom:12px;"></p>
+      <div class="modal-footer">
+        <button type="button" class="btn" onclick="closeModal('modalConfirmSeguro')">Cancelar</button>
+        <button type="button" id="btnConfirmSeguroOk" class="btn btn-primary">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ========================================================================
        MODAL: CONEXIÓN API / MODO DEMO / RESPALDO OFFLINE
        ======================================================================== -->
@@ -3261,8 +3332,46 @@
       openModal('modalEditarProyecto');
     }
 
+    function _applyLocalProyectoUpdate(payload) {
+      const idx = state.proyectos.findIndex(x => x.id === payload.id);
+      if (idx >= 0) {
+        Object.assign(state.proyectos[idx], {
+          nombre: payload.nombre,
+          repartoDefault: payload.repartoDefault,
+          presupuesto: payload.presupuesto,
+          estado: payload.estado,
+          notas: payload.notas
+        });
+        if (payload.actualizarMovimientos && payload.oldNombre && payload.oldNombre !== payload.nombre) {
+          state.movimientos.forEach(m => { if (m.proyecto === payload.oldNombre) m.proyecto = payload.nombre; });
+        }
+      }
+    }
+
+    function _applyLocalProyectoEstado(id, nuevoEstado) {
+      const p = state.proyectos.find(x => x.id === id);
+      if (p) p.estado = nuevoEstado;
+    }
+
+    function _persistCacheSnapshot() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.CACHE_DATA, JSON.stringify({
+          proyectos: state.proyectos,
+          movimientos: state.movimientos,
+          ingresos: state.ingresos,
+          catalogo: state.catalogo,
+          limitesProyecto: state.limitesProyecto,
+          topesMes: state.topesMes,
+          estimadosFijos: state.estimadosFijos
+        }));
+      } catch (_) {}
+    }
+
     async function submitEditarProyecto(e) {
       e.preventDefault();
+      const btn = document.getElementById('btnSaveEditProyecto');
+      setButtonLoading(btn, true, 'Guardando...');
+      setTopProgress(true, 35);
       const payload = {
         id: document.getElementById('editPrjId').value,
         oldNombre: document.getElementById('editPrjOldNombre').value,
@@ -3275,21 +3384,51 @@
       };
       try {
         const res = await apiCall('editarProyecto', payload);
-        state.proyectos = res.proyectos;
-        if (res.movimientos) state.movimientos = res.movimientos;
-      } catch (err) {
-        const idx = state.proyectos.findIndex(x => x.id === payload.id);
-        if (idx >= 0) {
-          Object.assign(state.proyectos[idx], payload);
-          if (payload.actualizarMovimientos && payload.oldNombre !== payload.nombre) {
-            state.movimientos.forEach(m => { if (m.proyecto === payload.oldNombre) m.proyecto = payload.nombre; });
-          }
+        if (Array.isArray(res)) {
+          state.proyectos = res;
+        } else if (res && Array.isArray(res.proyectos)) {
+          state.proyectos = res.proyectos;
+          if (Array.isArray(res.movimientos)) state.movimientos = res.movimientos;
+        } else {
+          _applyLocalProyectoUpdate(payload);
         }
+        _persistCacheSnapshot();
+        showToast('Proyecto actualizado correctamente.', 'info');
+      } catch (err) {
+        _applyLocalProyectoUpdate(payload);
         enqueueOfflineAction('editarProyecto', payload);
+        showToast('Guardado en cola offline (se sincronizará luego).', 'warn');
+      } finally {
+        setTopProgress(false);
+        setButtonLoading(btn, false);
+        closeModal('modalEditarProyecto');
+        buildFilterDropdowns();
+        refreshAllViews();
       }
-      closeModal('modalEditarProyecto');
-      buildFilterDropdowns();
-      refreshAllViews();
+    }
+
+    async function _cambiarEstadoProyectoSeguro(id, nuevoEstado, msgOk) {
+      setTopProgress(true, 35);
+      try {
+        const res = await apiCall('actualizarEstadoProyecto', { id, nuevoEstado });
+        if (Array.isArray(res)) {
+          state.proyectos = res;
+        } else if (res && Array.isArray(res.proyectos)) {
+          state.proyectos = res.proyectos;
+        } else {
+          _applyLocalProyectoEstado(id, nuevoEstado);
+        }
+        _persistCacheSnapshot();
+        showToast(msgOk, 'info');
+      } catch (err) {
+        _applyLocalProyectoEstado(id, nuevoEstado);
+        enqueueOfflineAction('actualizarEstadoProyecto', { id, nuevoEstado });
+        showToast('Cambio guardado en cola offline (se sincronizará luego).', 'warn');
+      } finally {
+        setTopProgress(false);
+        buildFilterDropdowns();
+        refreshAllViews();
+      }
     }
 
     function confirmToggleProyectoEstado(id, nombre, nuevoEstado) {
@@ -3298,14 +3437,11 @@
         nuevoEstado === 'Cerrado' ? '¿Cerrar proyecto?' : '¿Re-abrir proyecto?',
         `¿Estás segura de que querés ${accionTexto} el proyecto "${nombre}"? ${nuevoEstado === 'Cerrado' ? 'Podrás re-abrirlo cuando quieras.' : 'Volverá a estar disponible para nuevos movimientos.'}`,
         async () => {
-          try {
-            state.proyectos = await apiCall('actualizarEstadoProyecto', { id, nuevoEstado });
-          } catch (err) {
-            const p = state.proyectos.find(x => x.id === id);
-            if (p) p.estado = nuevoEstado;
-            enqueueOfflineAction('actualizarEstadoProyecto', { id, nuevoEstado });
-          }
-          refreshAllViews();
+          await _cambiarEstadoProyectoSeguro(
+            id,
+            nuevoEstado,
+            nuevoEstado === 'Cerrado' ? `Proyecto "${nombre}" cerrado.` : `Proyecto "${nombre}" re-abierto.`
+          );
         },
         false
       );
@@ -3316,15 +3452,7 @@
         '¿Mover proyecto a la papelera?',
         `¿Estás segura de que querés enviar "${nombre}" a la papelera? No se borrará de forma permanente y vas a poder restaurarlo desde la Papelera.`,
         async () => {
-          try {
-            state.proyectos = await apiCall('actualizarEstadoProyecto', { id, nuevoEstado: 'Eliminado' });
-          } catch (err) {
-            const p = state.proyectos.find(x => x.id === id);
-            if (p) p.estado = 'Eliminado';
-            enqueueOfflineAction('actualizarEstadoProyecto', { id, nuevoEstado: 'Eliminado' });
-          }
-          buildFilterDropdowns();
-          refreshAllViews();
+          await _cambiarEstadoProyectoSeguro(id, 'Eliminado', `Proyecto "${nombre}" enviado a la papelera.`);
         },
         true
       );
@@ -3335,15 +3463,7 @@
         '¿Restaurar proyecto?',
         `¿Querés restaurar el proyecto "${nombre}" como Activo?`,
         async () => {
-          try {
-            state.proyectos = await apiCall('actualizarEstadoProyecto', { id, nuevoEstado: 'Activo' });
-          } catch (err) {
-            const p = state.proyectos.find(x => x.id === id);
-            if (p) p.estado = 'Activo';
-            enqueueOfflineAction('actualizarEstadoProyecto', { id, nuevoEstado: 'Activo' });
-          }
-          buildFilterDropdowns();
-          refreshAllViews();
+          await _cambiarEstadoProyectoSeguro(id, 'Activo', `Proyecto "${nombre}" restaurado como Activo.`);
         },
         false
       );
