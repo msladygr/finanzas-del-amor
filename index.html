@@ -1,83 +1,379 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Finanzas de Amor</title>
   <style>
     :root {
-      --bg: #f3f5fa;
+      --bg: #f4f6fb;
       --card: #ffffff;
-      --text: #161b26;
-      --muted: #5c667a;
+      --text: #151922;
+      --muted: #5d677a;
       --primary: #1a73e8;
       --accent: #0f9d58;
       --red: #d93025;
       --amber: #e37400;
-      --line: #e2e8f0;
-      --input-bg: #ffffff;
-      --secondary-bg: #eef2f8;
+      --line: #e4e9f2;
+      --input-bg: #f8fafc;
+      --chip-bg: #eef2f8;
       --track-bg: #e7ecf5;
       --confirm-bg: #eefaf3;
-      --shadow: 0 2px 10px rgba(15, 23, 42, .05);
+      --shadow: 0 4px 18px rgba(15, 23, 42, .06);
     }
 
     body.dark {
-      --bg: #0c1017;
-      --card: #151b26;
-      --text: #eef2f8;
-      --muted: #98a4b8;
-      --line: #273142;
-      --input-bg: #1d2534;
-      --secondary-bg: #232d3f;
-      --track-bg: #283347;
-      --confirm-bg: #11291c;
-      --shadow: 0 4px 16px rgba(0, 0, 0, .38);
+      --bg: #0b0f17;
+      --card: #141a26;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --line: #253044;
+      --input-bg: #1c2434;
+      --chip-bg: #222c3f;
+      --track-bg: #263248;
+      --confirm-bg: #0f291d;
+      --shadow: 0 6px 22px rgba(0, 0, 0, .42);
     }
 
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
 
     body {
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       margin: 0;
-      padding: 12px 12px 84px 12px;
+      padding: 14px 14px 96px 14px;
       background: var(--bg);
       color: var(--text);
       transition: background .2s ease, color .2s ease;
     }
 
-    .app-shell {
-      max-width: 1120px;
+    .container {
+      max-width: 1080px;
       margin: 0 auto;
     }
 
-    .topbar {
+    /* Cabecera compacta */
+    .header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
       gap: 10px;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
     }
 
-    .brand {
+    .brand-group {
       display: flex;
       align-items: center;
       gap: 10px;
     }
 
-    .brand-title {
-      font-size: 18px;
+    .app-title {
+      font-size: 19px;
       font-weight: 800;
       letter-spacing: -0.02em;
     }
 
-    .desktop-nav {
-      display: none;
-      gap: 6px;
+    .user-pill {
+      background: var(--card);
+      border: 1px solid var(--line);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: var(--shadow);
     }
 
-    .bottom-nav {
+    .period-controls {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    select,
+    input {
+      font-size: 14px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--input-bg);
+      color: var(--text);
+      width: 100%;
+    }
+
+    select.compact {
+      width: auto;
+      padding: 7px 10px;
+      font-size: 13px;
+      border-radius: 10px;
+      font-weight: 600;
+    }
+
+    button {
+      font-size: 14px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform .08s ease, opacity .15s ease;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    button.secondary {
+      background: var(--chip-bg);
+      color: var(--text);
+      border: 1px solid var(--line);
+    }
+
+    button.danger {
+      background: rgba(217, 48, 37, .14);
+      color: var(--red);
+    }
+
+    button.mini {
+      font-size: 12px;
+      padding: 7px 11px;
+      border-radius: 9px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .hero-balance {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 4px 0;
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .between {
+      justify-content: space-between;
+    }
+
+    .grid2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .divider {
+      border-top: 1px solid var(--line);
+      margin: 12px 0;
+    }
+
+    .bar-wrap {
+      background: var(--track-bg);
+      height: 9px;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 6px 0 10px;
+    }
+
+    .bar {
+      height: 100%;
+      background: var(--primary);
+      transition: width .25s ease;
+    }
+
+    .bar.warn {
+      background: var(--amber);
+    }
+
+    .bar.over {
+      background: var(--red);
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--chip-bg);
+      color: var(--text);
+    }
+
+    .pill.pend {
+      background: rgba(227, 116, 0, .18);
+      color: var(--amber);
+    }
+
+    /* Feed de movimientos limpio */
+    .feed-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 4px;
+      border-top: 1px solid var(--line);
+      cursor: pointer;
+      gap: 10px;
+    }
+
+    .feed-row:first-child {
+      border-top: none;
+    }
+
+    .feed-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .cat-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--chip-bg);
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .feed-title {
+      font-weight: 700;
+      font-size: 14px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .feed-sub {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 2px;
+    }
+
+    .feed-amount {
+      font-weight: 800;
+      font-size: 14px;
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    /* Chips táctiles dentro del modal */
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .chip {
+      background: var(--chip-bg);
+      color: var(--text);
+      border: 1px solid var(--line);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-top: 10px;
+      margin-bottom: 4px;
+    }
+
+    /* Modal / Bottom Sheet para cargar o editar */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, .55);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 60;
+      padding: 12px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      background: var(--card);
+      border: 1px solid var(--line);
+      width: 100%;
+      max-width: 540px;
+      max-height: 90vh;
+      overflow-y: auto;
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, .35);
+    }
+
+    @media (min-width: 768px) {
+      .modal-backdrop {
+        align-items: center;
+      }
+
+      .desktop-tabs {
+        display: flex;
+        gap: 8px;
+      }
+
+      .bottom-bar {
+        display: none;
+      }
+
+      .grid-inicio {
+        display: grid;
+        grid-template-columns: 1fr 1.15fr;
+        gap: 14px;
+        align-items: start;
+      }
+
+      body {
+        padding-bottom: 30px;
+      }
+    }
+
+    /* Botón flotante + y navegación inferior */
+    .desktop-tabs {
+      display: none;
+    }
+
+    .bottom-bar {
       position: fixed;
       bottom: 0;
       left: 0;
@@ -85,19 +381,20 @@
       background: var(--card);
       border-top: 1px solid var(--line);
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: 1fr 1fr auto 1fr 1fr;
+      align-items: center;
       padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
       z-index: 40;
-      box-shadow: 0 -4px 16px rgba(0, 0, 0, .08);
+      gap: 4px;
     }
 
-    .nav-btn {
+    .tab-btn {
       background: transparent;
       color: var(--muted);
       border: none;
       border-radius: 10px;
-      padding: 7px 6px;
-      font-size: 12px;
+      padding: 6px 4px;
+      font-size: 11px;
       font-weight: 700;
       display: flex;
       flex-direction: column;
@@ -106,79 +403,50 @@
       cursor: pointer;
     }
 
-    .nav-btn.active {
-      background: var(--secondary-bg);
+    .tab-btn.active {
       color: var(--primary);
+      background: var(--chip-bg);
     }
 
-    @media (min-width: 768px) {
-      body { padding: 18px 20px 28px 20px; }
-      .desktop-nav { display: flex; }
-      .bottom-nav { display: none; }
-      .desktop-nav .nav-btn {
-        flex-direction: row;
-        gap: 6px;
-        padding: 8px 14px;
-        font-size: 13px;
-        border: 1px solid var(--line);
-      }
-      .desktop-nav .nav-btn.active {
-        background: var(--primary);
-        color: #fff;
-        border-color: var(--primary);
-      }
-      .main-grid-2 {
-        display: grid;
-        grid-template-columns: 1.05fr 1fr;
-        gap: 14px;
-        align-items: start;
-      }
-    }
-
-    .card {
-      background: var(--card);
-      border-radius: 16px;
-      padding: 15px;
-      margin-bottom: 12px;
-      box-shadow: var(--shadow);
+    .desktop-tabs .tab-btn {
+      flex-direction: row;
+      gap: 6px;
+      padding: 8px 13px;
+      font-size: 13px;
       border: 1px solid var(--line);
     }
 
-    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .between { justify-content: space-between; }
-
-    button, input, select {
-      font-size: 14px;
-      padding: 9px 11px;
-      border-radius: 10px;
-      border: 1px solid var(--line);
-      background: var(--input-bg);
-      color: var(--text);
-    }
-
-    button {
+    .desktop-tabs .tab-btn.active {
       background: var(--primary);
       color: #fff;
-      border: none;
-      font-weight: 600;
-      cursor: pointer;
-      transition: transform .08s ease, opacity .15s ease;
+      border-color: var(--primary);
     }
 
-    button:active { transform: scale(0.98); }
-    button.secondary { background: var(--secondary-bg); color: var(--text); border: 1px solid var(--line); }
-    button.danger { background: rgba(217, 48, 37, .14); color: var(--red); }
-    button.mini { font-size: 12px; padding: 6px 10px; border-radius: 8px; }
-    button.voice { background: var(--accent); width: 100%; font-size: 14px; padding: 11px; }
+    .fab-add {
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 24px;
+      line-height: 1;
+      padding: 0;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 6px 18px rgba(15, 157, 88, .35);
+    }
 
-    label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-top: 9px; margin-bottom: 3px; }
-    input, select { width: 100%; }
-    input[type="date"], select.inline { width: auto; flex: 1; min-width: 115px; }
-    input[type="color"] { width: 40px; height: 34px; padding: 2px; border-radius: 8px; cursor: pointer; }
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
 
     .swatch {
-      width: 26px;
-      height: 26px;
+      width: 28px;
+      height: 28px;
       border-radius: 50%;
       border: 2px solid var(--card);
       box-shadow: 0 0 0 1.5px var(--line);
@@ -186,264 +454,130 @@
       padding: 0;
     }
 
-    .bar-wrap { background: var(--track-bg); border-radius: 999px; height: 8px; overflow: hidden; margin: 4px 0 8px; }
-    .bar { height: 100%; background: var(--primary); transition: width .25s ease; }
-    .bar.warn { background: var(--amber); }
-    .bar.over { background: var(--red); }
-    .bar.yeri { background: var(--primary); }
-    .bar.fati { background: var(--accent); }
+    input[type="color"] {
+      width: 42px;
+      height: 36px;
+      padding: 2px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
 
-    .pill { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; background: var(--secondary-bg); color: var(--text); }
-    .pill.pend { background: rgba(227, 116, 0, .18); color: var(--amber); }
+    .confirm-box {
+      border: 2px solid var(--accent);
+      background: var(--confirm-bg);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
+      display: none;
+    }
 
-    .confirm-box { border: 2px solid var(--accent); background: var(--confirm-bg); border-radius: 12px; padding: 12px; margin-top: 10px; display: none; }
-    .offline-banner { background: rgba(227, 116, 0, .16); border: 1px solid var(--amber); color: var(--text); padding: 10px 12px; border-radius: 12px; margin-bottom: 12px; font-size: 13px; display: none; }
-    .mov-item { border-top: 1px solid var(--line); padding: 10px 0; font-size: 13px; }
-    .mov-item:first-child { border-top: none; }
-    .muted { color: var(--muted); font-size: 12px; }
-    .divider { border-top: 1px solid var(--line); margin: 12px 0; }
-    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .tab-panel { display: none; }
-    .tab-panel.active { display: block; }
+    .offline-banner {
+      background: rgba(227, 116, 0, .16);
+      border: 1px solid var(--amber);
+      padding: 10px 12px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      font-size: 13px;
+      display: none;
+    }
 
-    .report-table { width: 100%; border-collapse: collapse; font-size: 12px; }
-    .report-table th, .report-table td {
+    .report-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    .report-table th,
+    .report-table td {
       padding: 8px 6px;
       border-bottom: 1px solid var(--line);
       text-align: left;
     }
-    .report-table th { color: var(--muted); font-weight: 700; }
-    .num { text-align: right; font-variant-numeric: tabular-nums; }
+
+    .num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
   </style>
 </head>
-<body>
-  <div class="app-shell">
 
-    <!-- Cabecera + Menú Web -->
-    <div class="topbar">
-      <div class="brand">
-        <span class="brand-title">💜 Finanzas de Amor</span>
-        <span id="ratioBadge" class="pill">Yeri 63% / Fati 37%</span>
+<body>
+  <div class="container">
+
+    <!-- Cabecera limpia -->
+    <header class="header">
+      <div class="brand-group">
+        <span class="app-title">💜 Finanzas</span>
+        <button type="button" id="pillPerfil" class="user-pill" onclick="alternarPerfilRapido()">Celular: Yeri</button>
+        <span id="ratioBadge" class="pill">63% / 37%</span>
       </div>
 
-      <nav class="desktop-nav">
-        <button type="button" class="nav-btn active" data-tab="inicio" onclick="cambiarTab('inicio')">🏠 Inicio / Cargar</button>
-        <button type="button" class="nav-btn" data-tab="reportes" onclick="cambiarTab('reportes')">📊 Reportes</button>
-        <button type="button" class="nav-btn" data-tab="proyectos" onclick="cambiarTab('proyectos')">🏗️ Proyectos y Caja</button>
-        <button type="button" class="nav-btn" data-tab="config" onclick="cambiarTab('config')">⚙️ Configuración</button>
-      </nav>
-    </div>
+      <div class="period-controls">
+        <select id="filtroMes" class="compact" onchange="cargarEstado()"></select>
+        <select id="filtroAnio" class="compact" onchange="cargarEstado()"></select>
+        <nav class="desktop-tabs">
+          <button type="button" class="tab-btn active" data-tab="inicio" onclick="irTab('inicio')">🏠 Inicio</button>
+          <button type="button" class="tab-btn" data-tab="reportes" onclick="irTab('reportes')">📊 Reportes</button>
+          <button type="button" class="tab-btn" data-tab="proyectos" onclick="irTab('proyectos')">🏗️ Proyectos</button>
+          <button type="button" class="tab-btn" data-tab="ajustes" onclick="irTab('ajustes')">⚙️ Ajustes</button>
+          <button type="button" class="mini" style="background:var(--accent);" onclick="abrirModalNuevo()">+
+            Cargar</button>
+        </nav>
+      </div>
+    </header>
 
     <div id="offlineBanner" class="offline-banner">
       <div class="row between">
-        <span id="offlineTexto">0 movimientos pendientes de sincronizar</span>
-        <button type="button" class="mini" onclick="sincronizarColaOffline()">Sincronizar ahora</button>
+        <span id="offlineTexto">0 pendientes</span>
+        <button type="button" class="mini" onclick="sincronizarColaOffline()">Sincronizar</button>
       </div>
     </div>
 
-    <!-- Barra de Perfil, Apariencia y Filtros Globales -->
-    <div class="card">
-      <div class="row between">
-        <div class="row">
-          <span class="muted"><strong>Celular de:</strong></span>
-          <button type="button" id="btnCargYeri" class="mini secondary" onclick="setCargador('Yeri')">Yeri</button>
-          <button type="button" id="btnCargFati" class="mini secondary" onclick="setCargador('Fati')">Fati</button>
-        </div>
-        <button type="button" id="btnDark" class="mini secondary" onclick="toggleDarkMode()">🌙 Oscuro</button>
-      </div>
-
-      <div class="row between" style="margin-top:10px; padding-top:10px; border-top:1px solid var(--line);">
-        <div class="row">
-          <span class="muted">Colores:</span>
-          <button type="button" class="swatch" style="background:#1a73e8;" title="Azul & Verde" onclick="aplicarPaleta('#1a73e8','#0f9d58')"></button>
-          <button type="button" class="swatch" style="background:#7c3aed;" title="Violeta & Rosa" onclick="aplicarPaleta('#7c3aed','#ec4899')"></button>
-          <button type="button" class="swatch" style="background:#0d9488;" title="Turquesa & Coral" onclick="aplicarPaleta('#0d9488','#f97316')"></button>
-          <button type="button" class="swatch" style="background:#e11d48;" title="Carmesí & Ámbar" onclick="aplicarPaleta('#e11d48','#d97706')"></button>
-          <button type="button" class="swatch" style="background:#db2777;" title="Fucsia & Índigo" onclick="aplicarPaleta('#db2777','#4f46e5')"></button>
-        </div>
-        <div class="row">
-          <span class="muted">Principal:</span>
-          <input id="pickerPrimary" type="color" value="#1a73e8" oninput="cambiarColorCustom()" onchange="cambiarColorCustom()" />
-          <span class="muted">Acento:</span>
-          <input id="pickerAccent" type="color" value="#0f9d58" oninput="cambiarColorCustom()" onchange="cambiarColorCustom()" />
-        </div>
-      </div>
-      <div id="estiloEstado" class="muted" style="margin-top:4px;"></div>
-
-      <div class="row" style="margin-top:10px;">
-        <select id="filtroMes" class="inline" onchange="cargarEstado()"></select>
-        <select id="filtroAnio" class="inline" onchange="cargarEstado()"></select>
-        <select id="filtroProyecto" class="inline" onchange="cargarEstado()"></select>
-        <select id="filtroTipo" class="inline" onchange="cargarEstado()">
-          <option value="TODOS">Todos los tipos</option>
-          <option value="Fijo">Fijo</option>
-          <option value="Variable">Variable</option>
-        </select>
-        <select id="filtroPagador" class="inline" onchange="cargarEstado()">
-          <option value="TODOS">Quien pagó: Todos</option>
-          <option value="Yeri">Pagó Yeri</option>
-          <option value="Fati">Pagó Fati</option>
-          <option value="Ambas">Pagó Ambas</option>
-        </select>
-      </div>
-    </div>
-
-    <!-- MENÚ 1: INICIO / CARGAR -->
+    <!-- PESTAÑA 1: INICIO -->
     <section id="tab-inicio" class="tab-panel active">
-      <div class="main-grid-2">
+      <div class="grid-inicio">
         <div>
-          <!-- Topes y compensación -->
+          <!-- Tarjeta Hero de Pareja y Topes -->
           <div class="card">
             <div class="row between">
-              <strong>Topes proporcionales</strong>
-              <span class="muted" id="subtituloPeriodo">Mes actual</span>
+              <span class="muted" id="etiquetaPeriodo">Estado del mes</span>
+              <button id="btnSaldar" type="button" class="mini secondary" style="display:none;"
+                onclick="saldarCompensacion()">Saldar</button>
             </div>
-            <div id="contenedorTopes" style="margin-top:8px;">Cargando topes...</div>
+            <div id="balanceHero" class="hero-balance">Cargando balance...</div>
             <div class="divider"></div>
-            <div class="row between">
-              <div id="balanceTexto" style="font-size:13px; font-weight:700;"></div>
-              <button id="btnSaldar" type="button" class="mini secondary" style="display:none;" onclick="saldarCompensacion()">Saldar compensación</button>
-            </div>
-          </div>
-
-          <!-- Formulario de carga / edición -->
-          <div class="card">
-            <strong id="tituloForm">Nuevo movimiento</strong>
-            <button type="button" class="voice" style="margin-top:8px;" onclick="dictarConIA()">🎤 Dictar con IA ("Ayer pagó Fati 42 mil en 3 cuotas...")</button>
-            <div id="vozEstado" class="muted" style="margin-top:6px;"></div>
-
-            <div id="confirmBoxIA" class="confirm-box">
-              <div style="font-weight:700; font-size:13px; margin-bottom:4px;">✨ IA interpretó esto:</div>
-              <div id="confirmDetalleIA" style="font-size:13px; margin-bottom:8px;"></div>
-              <div class="row">
-                <button type="button" class="mini" style="background:var(--accent);" onclick="guardarMovimiento()">Confirmar y Guardar</button>
-                <button type="button" class="mini secondary" onclick="cerrarConfirmIA()">Editar campos abajo</button>
-              </div>
-            </div>
-
-            <input id="editId" type="hidden" value="" />
-
-            <div class="grid2">
-              <div>
-                <label>Fecha</label>
-                <input id="fecha" type="date" />
-              </div>
-              <div>
-                <label>Atajos</label>
-                <div class="row">
-                  <button type="button" class="secondary mini" onclick="setOffsetDias(0)">Hoy</button>
-                  <button type="button" class="secondary mini" onclick="setOffsetDias(-1)">Ayer</button>
-                </div>
-              </div>
-            </div>
-
-            <label>¿Quién pagó?</label>
-            <div class="row">
-              <button type="button" id="btnPagYeri" class="secondary mini" onclick="setPagador('Yeri')">Yeri</button>
-              <button type="button" id="btnPagFati" class="secondary mini" onclick="setPagador('Fati')">Fati</button>
-              <button type="button" id="btnPagAmbas" class="secondary mini" onclick="setPagador('Ambas')">Ambas</button>
-            </div>
-
-            <div class="grid2">
-              <div>
-                <label>Monto total ($)</label>
-                <input id="monto" type="number" placeholder="Ej: 45000" />
-              </div>
-              <div>
-                <label>Medio de pago</label>
-                <select id="medioPago" onchange="toggleCuotas()">
-                  <option>Efectivo</option>
-                  <option>Debito</option>
-                  <option>Credito</option>
-                  <option>Transferencia</option>
-                </select>
-              </div>
-            </div>
-
-            <div id="bloqueCuotas" class="grid2" style="display:none;">
-              <div>
-                <label>Cantidad de cuotas</label>
-                <input id="cuotas" type="number" min="1" max="36" value="1" />
-              </div>
-              <div>
-                <label>1ª cuota estado</label>
-                <select id="statusCuota">
-                  <option value="Pago">Paga este mes</option>
-                  <option value="Pendiente">Pendiente</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="grid2">
-              <div>
-                <label>Proyecto padre</label>
-                <select id="proyecto" onchange="aplicarRepartoProyecto()"></select>
-              </div>
-              <div>
-                <label>Tipo</label>
-                <select id="tipo">
-                  <option value="Variable">Variable</option>
-                  <option value="Fijo">Fijo</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="grid2">
-              <div>
-                <label>Categoría</label>
-                <select id="categoria" onchange="sincronizarTipoPorCategoria()"></select>
-              </div>
-              <div>
-                <label>Subcategoría</label>
-                <select id="subcategoria"></select>
-              </div>
-            </div>
-
-            <label>Reparto</label>
-            <select id="reparto">
-              <option value="Proporcional">Proporcional (sueldos del mes)</option>
-              <option value="60/40">60% / 40%</option>
-              <option value="50/50">50% / 50%</option>
-              <option value="Personal_Yeri">100% Personal Yeri</option>
-              <option value="Personal_Fati">100% Personal Fati</option>
-            </select>
-
-            <label>Comentario</label>
-            <input id="comentario" type="text" placeholder="Detalle opcional..." />
-
-            <div class="row" style="margin-top:12px;">
-              <button id="btnGuardarMov" type="button" style="flex:1;" onclick="guardarMovimiento()">Guardar movimiento</button>
-              <button id="btnCancelarEdit" type="button" class="secondary" style="display:none;" onclick="cancelarEdicion()">Cancelar</button>
-            </div>
-            <div id="estado" class="muted" style="margin-top:6px;"></div>
+            <div id="contenedorTopes">Cargando topes...</div>
           </div>
         </div>
 
-        <!-- Movimientos del mes -->
+        <!-- Feed de movimientos -->
         <div class="card">
-          <div class="row between">
-            <strong>Movimientos y cuotas del mes</strong>
-            <button type="button" class="mini secondary" onclick="cargarEstado()">🔄 Actualizar</button>
+          <div class="row between" style="margin-bottom:6px;">
+            <strong>Movimientos</strong>
+            <div class="row">
+              <select id="filtroProyecto" class="compact" onchange="cargarEstado()"></select>
+              <button type="button" class="mini secondary" onclick="cargarEstado()">🔄</button>
+            </div>
           </div>
-          <div id="listaMovimientos" style="margin-top:6px;">Cargando...</div>
+          <div id="listaMovimientos">Cargando movimientos...</div>
         </div>
       </div>
     </section>
 
-    <!-- MENÚ 2: REPORTES MENSUALES Y ANUALES -->
+    <!-- PESTAÑA 2: REPORTES -->
     <section id="tab-reportes" class="tab-panel">
-      <div class="main-grid-2">
+      <div class="grid-inicio">
         <div class="card">
-          <strong>Reporte Mensual por Categoría</strong>
-          <div id="reporteMensualCategorias" style="margin-top:10px;">Sin datos aún.</div>
+          <strong>Por Categoría (Mes)</strong>
+          <div id="reporteCategorias" style="margin-top:10px;">Sin datos.</div>
           <div class="divider"></div>
           <strong>Por Medio de Pago</strong>
-          <div id="reporteMediosPago" style="margin-top:8px;">Sin datos aún.</div>
+          <div id="reporteMedios" style="margin-top:8px;">Sin datos.</div>
         </div>
 
         <div class="card">
           <div class="row between">
-            <strong>Reporte Anual (Mes a Mes)</strong>
+            <strong>Evolución Anual</strong>
             <span id="totalAnualBadge" class="pill">$0</span>
           </div>
           <div style="overflow-x:auto; margin-top:10px;">
@@ -456,71 +590,114 @@
                   <th class="num">Total</th>
                 </tr>
               </thead>
-              <tbody id="tablaReporteAnual"></tbody>
+              <tbody id="tablaAnual"></tbody>
             </table>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- MENÚ 3: PROYECTOS Y CAJA CHICA -->
+    <!-- PESTAÑA 3: PROYECTOS Y CAJA CHICA -->
     <section id="tab-proyectos" class="tab-panel">
-      <div class="main-grid-2">
+      <div class="grid-inicio">
         <div class="card">
-          <strong>Caja Chica (Efectivo en mano)</strong>
-          <div id="cajaChicaTexto" style="font-size:13px; margin-top:6px;">Cargando...</div>
-          <label>Registrar ingreso de efectivo</label>
-          <div class="grid2">
-            <select id="cajaPersona"><option value="Yeri">Yeri</option><option value="Fati">Fati</option></select>
+          <strong>Caja Chica (Efectivo)</strong>
+          <div id="cajaChicaResumen" style="font-size:14px; margin-top:8px;">Cargando...</div>
+          <div class="grid2" style="margin-top:10px;">
+            <select id="cajaPersona">
+              <option value="Yeri">Yeri</option>
+              <option value="Fati">Fati</option>
+            </select>
             <input id="cajaMonto" type="number" placeholder="Monto ($)" />
           </div>
-          <button type="button" class="mini" style="margin-top:8px;" onclick="registrarCajaChica()">Sumar efectivo</button>
+          <button type="button" class="mini" style="margin-top:8px; width:100%;" onclick="registrarCajaChica()">Sumar
+            efectivo a caja</button>
         </div>
 
         <div class="card">
-          <strong>Progreso de Proyectos Padre</strong>
-          <div id="listaProyectosProgreso" style="margin-top:8px;">Cargando...</div>
+          <strong>Proyectos</strong>
+          <div id="listaProyectos" style="margin-top:8px;">Cargando...</div>
         </div>
       </div>
     </section>
 
-    <!-- MENÚ 4: CONFIGURACIÓN -->
-    <section id="tab-config" class="tab-panel">
-      <div class="main-grid-2">
+    <!-- PESTAÑA 4: AJUSTES (Apariencia, Topes, Categorías y Proyectos) -->
+    <section id="tab-ajustes" class="tab-panel">
+      <div class="grid-inicio">
         <div class="card">
-          <strong>1. Fijar Tope / Stopper por Proyecto y Tipo</strong>
+          <strong>Apariencia de este celular</strong>
+          <div class="row between" style="margin-top:10px;">
+            <span class="muted">Tema</span>
+            <button type="button" id="btnDark" class="mini secondary" onclick="toggleDarkMode()">🌙 Oscuro</button>
+          </div>
+          <div class="row between" style="margin-top:12px;">
+            <span class="muted">Paletas</span>
+            <div class="row">
+              <button type="button" class="swatch" style="background:#1a73e8;"
+                onclick="aplicarPaleta('#1a73e8','#0f9d58')"></button>
+              <button type="button" class="swatch" style="background:#7c3aed;"
+                onclick="aplicarPaleta('#7c3aed','#ec4899')"></button>
+              <button type="button" class="swatch" style="background:#0d9488;"
+                onclick="aplicarPaleta('#0d9488','#f97316')"></button>
+              <button type="button" class="swatch" style="background:#e11d48;"
+                onclick="aplicarPaleta('#e11d48','#d97706')"></button>
+              <button type="button" class="swatch" style="background:#db2777;"
+                onclick="aplicarPaleta('#db2777','#4f46e5')"></button>
+            </div>
+          </div>
+          <div class="row between" style="margin-top:10px;">
+            <span class="muted">Colores libres</span>
+            <div class="row">
+              <span class="muted">Principal</span>
+              <input id="pickerPrimary" type="color" value="#1a73e8" oninput="cambiarColorCustom()"
+                onchange="cambiarColorCustom()" />
+              <span class="muted">Acento</span>
+              <input id="pickerAccent" type="color" value="#0f9d58" oninput="cambiarColorCustom()"
+                onchange="cambiarColorCustom()" />
+            </div>
+          </div>
+          <div id="estiloEstado" class="muted" style="margin-top:6px;"></div>
+
+          <div class="divider"></div>
+          <strong>Topes por Proyecto y Tipo</strong>
           <div class="grid2" style="margin-top:8px;">
             <select id="cfgTopeProyecto"></select>
-            <select id="cfgTopeTipo"><option value="Variable">Variable</option><option value="Fijo">Fijo</option></select>
+            <select id="cfgTopeTipo">
+              <option value="Variable">Variable</option>
+              <option value="Fijo">Fijo</option>
+            </select>
           </div>
           <div class="row" style="margin-top:8px;">
             <input id="cfgTopeValor" type="number" placeholder="Tope total ($)" style="flex:1;" />
-            <button type="button" class="mini" onclick="guardarTopeProyecto()">Guardar tope</button>
+            <button type="button" class="mini" onclick="guardarTopeProyecto()">Guardar</button>
           </div>
+        </div>
 
-          <div class="divider"></div>
-          <strong>2. Nueva Categoría y Subcategoría</strong>
+        <div class="card">
+          <strong>Categorías y Subcategorías</strong>
           <label>Nueva Categoría</label>
           <div class="row">
-            <input id="nuevaCatNombre" type="text" placeholder="Nombre categoría" style="flex:1;" />
-            <select id="nuevaCatTipo" style="width:auto;"><option value="Variable">Variable</option><option value="Fijo">Fijo</option></select>
+            <input id="nuevaCatNombre" type="text" placeholder="Ej: Regalos" style="flex:1;" />
+            <select id="nuevaCatTipo" style="width:auto;">
+              <option value="Variable">Variable</option>
+              <option value="Fijo">Fijo</option>
+            </select>
             <button type="button" class="mini" onclick="agregarCategoria()">+ Cat</button>
           </div>
 
           <label>Nueva Subcategoría</label>
           <div class="row">
-            <input id="nuevaSubNombre" type="text" placeholder="Nombre subcategoría" style="flex:1;" />
+            <input id="nuevaSubNombre" type="text" placeholder="Ej: Combustible" style="flex:1;" />
             <button type="button" class="mini" onclick="agregarSubcategoria()">+ Sub</button>
           </div>
-        </div>
 
-        <div class="card">
-          <strong>3. Nuevo Proyecto Padre</strong>
-          <label>Nombre del proyecto</label>
-          <input id="nuevoProjNombre" type="text" placeholder="Ej: Cuota Casa, Vacaciones 2027" />
+          <div class="divider"></div>
+          <strong>Nuevo Proyecto</strong>
+          <label>Nombre</label>
+          <input id="nuevoProjNombre" type="text" placeholder="Ej: Vacaciones 2027" />
           <div class="grid2" style="margin-top:6px;">
             <div>
-              <label>Reparto por defecto</label>
+              <label>Reparto</label>
               <select id="nuevoProjReparto">
                 <option value="Proporcional">Proporcional</option>
                 <option value="60/40">60/40</option>
@@ -534,26 +711,156 @@
               <input id="nuevoProjPresupuesto" type="number" placeholder="0" />
             </div>
           </div>
-          <button type="button" class="mini" style="margin-top:10px;" onclick="crearProyectoPadre()">Crear proyecto</button>
+          <button type="button" class="mini" style="margin-top:10px;" onclick="crearProyectoPadre()">Crear
+            proyecto</button>
           <div id="estadoConfig" class="muted" style="margin-top:8px;"></div>
         </div>
       </div>
     </section>
-
   </div>
 
-  <!-- Navegación inferior para celular -->
-  <nav class="bottom-nav">
-    <button type="button" class="nav-btn active" data-tab="inicio" onclick="cambiarTab('inicio')"><span>🏠</span><span>Inicio</span></button>
-    <button type="button" class="nav-btn" data-tab="reportes" onclick="cambiarTab('reportes')"><span>📊</span><span>Reportes</span></button>
-    <button type="button" class="nav-btn" data-tab="proyectos" onclick="cambiarTab('proyectos')"><span>🏗️</span><span>Proyectos</span></button>
-    <button type="button" class="nav-btn" data-tab="config" onclick="cambiarTab('config')"><span>⚙️</span><span>Config</span></button>
+  <!-- Barra inferior móvil con botón flotante + -->
+  <nav class="bottom-bar">
+    <button type="button" class="tab-btn active" data-tab="inicio"
+      onclick="irTab('inicio')"><span>🏠</span><span>Inicio</span></button>
+    <button type="button" class="tab-btn" data-tab="reportes"
+      onclick="irTab('reportes')"><span>📊</span><span>Reportes</span></button>
+    <button type="button" class="fab-add" title="Nuevo movimiento" onclick="abrirModalNuevo()">+</button>
+    <button type="button" class="tab-btn" data-tab="proyectos"
+      onclick="irTab('proyectos')"><span>🏗️</span><span>Proyectos</span></button>
+    <button type="button" class="tab-btn" data-tab="ajustes"
+      onclick="irTab('ajustes')"><span>⚙️</span><span>Ajustes</span></button>
   </nav>
+
+  <!-- Modal / Hoja de Carga y Edición -->
+  <div id="modalCarga" class="modal-backdrop" onclick="cerrarModalSiFondo(event)">
+    <div class="modal-sheet">
+      <div class="row between">
+        <strong id="tituloModal">Nuevo movimiento</strong>
+        <button type="button" class="mini secondary" onclick="cerrarModal()">✕</button>
+      </div>
+
+      <button type="button" class="mini" style="background:var(--accent); width:100%; margin-top:10px; padding:10px;"
+        onclick="dictarConIA()">
+        🎤 Dictar por voz con IA
+      </button>
+      <div id="vozEstado" class="muted" style="margin-top:5px;"></div>
+
+      <div id="confirmBoxIA" class="confirm-box">
+        <div id="confirmDetalleIA" style="font-size:13px; font-weight:700; margin-bottom:8px;"></div>
+        <div class="row">
+          <button type="button" class="mini" style="background:var(--accent);" onclick="guardarMovimiento()">Confirmar y
+            guardar</button>
+          <button type="button" class="mini secondary" onclick="cerrarConfirmIA()">Revisar abajo</button>
+        </div>
+      </div>
+
+      <input id="editId" type="hidden" value="" />
+
+      <label>Monto ($)</label>
+      <input id="monto" type="number" placeholder="0" style="font-size:18px; font-weight:800;" />
+
+      <label>¿Quién pagó?</label>
+      <div class="chip-group">
+        <button type="button" class="chip active" data-pag="Yeri" onclick="seleccionarChipPagador('Yeri')">Yeri</button>
+        <button type="button" class="chip" data-pag="Fati" onclick="seleccionarChipPagador('Fati')">Fati</button>
+        <button type="button" class="chip" data-pag="Ambas" onclick="seleccionarChipPagador('Ambas')">Ambas</button>
+      </div>
+
+      <div class="grid2">
+        <div>
+          <label>Fecha</label>
+          <input id="fecha" type="date" />
+        </div>
+        <div>
+          <label>Medio de pago</label>
+          <select id="medioPago" onchange="toggleCuotas()">
+            <option>Efectivo</option>
+            <option>Debito</option>
+            <option>Credito</option>
+            <option>Transferencia</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="bloqueCuotas" class="grid2" style="display:none;">
+        <div>
+          <label>Cuotas</label>
+          <input id="cuotas" type="number" min="1" max="36" value="1" />
+        </div>
+        <div>
+          <label>1ª cuota</label>
+          <select id="statusCuota">
+            <option value="Pago">Paga este mes</option>
+            <option value="Pendiente">Pendiente</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div>
+          <label>Proyecto</label>
+          <select id="proyecto" onchange="aplicarRepartoProyecto()"></select>
+        </div>
+        <div>
+          <label>Tipo</label>
+          <select id="tipo">
+            <option value="Variable">Variable</option>
+            <option value="Fijo">Fijo</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div>
+          <label>Categoría</label>
+          <select id="categoria" onchange="sincronizarTipoPorCategoria()"></select>
+        </div>
+        <div>
+          <label>Subcategoría</label>
+          <select id="subcategoria"></select>
+        </div>
+      </div>
+
+      <label>Reparto</label>
+      <select id="reparto">
+        <option value="Proporcional">Proporcional (sueldos del mes)</option>
+        <option value="60/40">60% / 40%</option>
+        <option value="50/50">50% / 50%</option>
+        <option value="Personal_Yeri">100% Personal Yeri</option>
+        <option value="Personal_Fati">100% Personal Fati</option>
+      </select>
+
+      <label>Comentario</label>
+      <input id="comentario" type="text" placeholder="Detalle opcional..." />
+
+      <div class="row" style="margin-top:14px;">
+        <button type="button" style="flex:1;" onclick="guardarMovimiento()">Guardar</button>
+        <button id="btnBorrarModal" type="button" class="danger" style="display:none;"
+          onclick="borrarDesdeModal()">Borrar</button>
+      </div>
+      <div id="estadoCarga" class="muted" style="margin-top:6px;"></div>
+    </div>
+  </div>
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbx3YJzvXb2Qe9tAFY22I5NHawy4xqliQJ069zw8HbdS8dfz_0cpwsUYyoq56pGPTGs/exec";
-    const MESES = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
-    const OFFLINE_KEY = "finanzas_cola_offline_v1";
+    const MESES = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+    const OFFLINE_KEY = "finanzas_cola_offline_v2";
+
+    const ICONOS_CAT = {
+      "Supermercado": "🛒",
+      "Vehiculos": "🚗",
+      "Servicios": "💡",
+      "Mascotas": "🐾",
+      "Streaming": "📺",
+      "Vacaciones": "✈️",
+      "Hogar": "🏡",
+      "Delivery": "🍔",
+      "Veterinaria": "🩺",
+      "Salidas": "🥂",
+      "Extraordinarias": "✨"
+    };
 
     const PROYECTOS_BASE = [
       { nombre: "Mensual", repartoDefault: "Proporcional", presupuesto: 0 },
@@ -572,10 +879,11 @@
       { nombre: "Hogar", tipo: "Variable" },
       { nombre: "Delivery", tipo: "Variable" },
       { nombre: "Veterinaria", tipo: "Variable" },
+      { nombre: "Salidas", tipo: "Variable" },
       { nombre: "Extraordinarias", tipo: "Variable" }
     ];
 
-    const SUBCATEGORIAS_BASE = ["Nafta", "Patente", "Seguro", "Luz", "AySA", "Flow", "Alimento", "Salidas"];
+    const SUBCATEGORIAS_BASE = ["Luz", "Aysa", "Flow", "Seguros", "Patente", "Nafta", "Zeus", "Gatas", "Productos", "Arreglos"];
 
     let cargadoPor = localStorage.getItem("finanzas_user") || "Yeri";
     let pagadorActual = cargadoPor;
@@ -583,26 +891,35 @@
     let proyectosData = [...PROYECTOS_BASE];
     let subcategoriasData = [...SUBCATEGORIAS_BASE];
     let balanceActualYeri = 0;
+    let movEnEdicion = null;
 
-    // --- Navegación entre menús ---
-    function cambiarTab(tabId) {
-      document.querySelectorAll(".tab-panel").forEach(el => el.classList.remove("active"));
+    function irTab(tabId) {
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
       document.getElementById("tab-" + tabId).classList.add("active");
-      document.querySelectorAll(".nav-btn").forEach(btn => {
-        btn.classList.toggle("active", btn.getAttribute("data-tab") === tabId);
+      document.querySelectorAll(".tab-btn").forEach(b => {
+        b.classList.toggle("active", b.getAttribute("data-tab") === tabId);
       });
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    // --- Personalización de Estilos (Modo Oscuro + Colores) ---
+    function alternarPerfilRapido() {
+      cargadoPor = cargadoPor === "Yeri" ? "Fati" : "Yeri";
+      localStorage.setItem("finanzas_user", cargadoPor);
+      actualizarEtiquetaPerfil();
+      seleccionarChipPagador(cargadoPor);
+    }
+
+    function actualizarEtiquetaPerfil() {
+      document.getElementById("pillPerfil").textContent = `Celular: ${cargadoPor}`;
+    }
+
     function cargarEstilosGuardados() {
       const dark = localStorage.getItem("finanzas_dark") === "1";
       document.body.classList.toggle("dark", dark);
       document.getElementById("btnDark").textContent = dark ? "☀️ Claro" : "🌙 Oscuro";
-
-      const primary = localStorage.getItem("finanzas_color_primary") || "#1a73e8";
-      const accent = localStorage.getItem("finanzas_color_accent") || "#0f9d58";
-      aplicarPaleta(primary, accent, false);
+      const p = localStorage.getItem("finanzas_color_primary") || "#1a73e8";
+      const a = localStorage.getItem("finanzas_color_accent") || "#0f9d58";
+      aplicarPaleta(p, a, false);
     }
 
     function toggleDarkMode() {
@@ -610,7 +927,7 @@
       document.body.classList.toggle("dark", next);
       localStorage.setItem("finanzas_dark", next ? "1" : "0");
       document.getElementById("btnDark").textContent = next ? "☀️ Claro" : "🌙 Oscuro";
-      document.getElementById("estiloEstado").textContent = next ? "Modo oscuro activado en este celular." : "Modo claro activado en este celular.";
+      document.getElementById("estiloEstado").textContent = next ? "Modo oscuro guardado." : "Modo claro guardado.";
     }
 
     function aplicarPaleta(primary, accent, guardar = true) {
@@ -621,14 +938,12 @@
       if (guardar) {
         localStorage.setItem("finanzas_color_primary", primary);
         localStorage.setItem("finanzas_color_accent", accent);
-        document.getElementById("estiloEstado").textContent = `Colores guardados (${primary} / ${accent}).`;
+        document.getElementById("estiloEstado").textContent = `Colores guardados en este celular.`;
       }
     }
 
     function cambiarColorCustom() {
-      const p = document.getElementById("pickerPrimary").value;
-      const a = document.getElementById("pickerAccent").value;
-      aplicarPaleta(p, a, true);
+      aplicarPaleta(document.getElementById("pickerPrimary").value, document.getElementById("pickerAccent").value, true);
     }
 
     function fmt(n) { return "$" + Math.round(Number(n) || 0).toLocaleString("es-AR"); }
@@ -639,47 +954,78 @@
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     }
 
-    function setOffsetDias(dias) { document.getElementById("fecha").value = formatoFechaLocal(dias); }
-
-    function setCargador(nombre) {
-      cargadoPor = nombre;
-      localStorage.setItem("finanzas_user", nombre);
-      document.getElementById("btnCargYeri").className = nombre === "Yeri" ? "mini" : "mini secondary";
-      document.getElementById("btnCargFati").className = nombre === "Fati" ? "mini" : "mini secondary";
-      setPagador(nombre);
+    function seleccionarChipPagador(quien) {
+      pagadorActual = quien;
+      document.querySelectorAll(".chip[data-pag]").forEach(c => {
+        c.classList.toggle("active", c.getAttribute("data-pag") === quien);
+      });
     }
 
-    function setPagador(nombre) {
-      pagadorActual = nombre;
-      document.getElementById("btnPagYeri").className = nombre === "Yeri" ? "mini" : "mini secondary";
-      document.getElementById("btnPagFati").className = nombre === "Fati" ? "mini" : "mini secondary";
-      document.getElementById("btnPagAmbas").className = nombre === "Ambas" ? "mini" : "mini secondary";
+    function abrirModalNuevo() {
+      movEnEdicion = null;
+      document.getElementById("editId").value = "";
+      document.getElementById("tituloModal").textContent = "Nuevo movimiento";
+      document.getElementById("btnBorrarModal").style.display = "none";
+      document.getElementById("monto").value = "";
+      document.getElementById("comentario").value = "";
+      document.getElementById("cuotas").value = 1;
+      document.getElementById("medioPago").value = "Efectivo";
+      document.getElementById("fecha").value = formatoFechaLocal(0);
+      document.getElementById("estadoCarga").textContent = "";
+      cerrarConfirmIA();
+      toggleCuotas();
+      seleccionarChipPagador(cargadoPor);
+      document.getElementById("modalCarga").classList.add("open");
+    }
+
+    function abrirModalEditar(m) {
+      movEnEdicion = m;
+      document.getElementById("editId").value = m.id;
+      document.getElementById("tituloModal").textContent = "Editar movimiento";
+      document.getElementById("btnBorrarModal").style.display = "inline-block";
+      document.getElementById("monto").value = m.monto;
+      document.getElementById("fecha").value = m.fecha;
+      document.getElementById("medioPago").value = m.medioPago;
+      document.getElementById("proyecto").value = m.proyecto;
+      document.getElementById("tipo").value = m.tipo;
+      document.getElementById("categoria").value = m.categoria;
+      document.getElementById("subcategoria").value = m.subcategoria || "";
+      document.getElementById("reparto").value = m.reparto;
+      document.getElementById("comentario").value = m.comentario || "";
+      document.getElementById("estadoCarga").textContent = "";
+      cerrarConfirmIA();
+      toggleCuotas();
+      seleccionarChipPagador(m.pagador);
+      document.getElementById("modalCarga").classList.add("open");
+    }
+
+    function cerrarModal() {
+      document.getElementById("modalCarga").classList.remove("open");
+    }
+
+    function cerrarModalSiFondo(e) {
+      if (e.target.id === "modalCarga") cerrarModal();
     }
 
     function toggleCuotas() {
-      const mp = document.getElementById("medioPago").value;
-      document.getElementById("bloqueCuotas").style.display = (mp === "Credito") ? "grid" : "none";
-      if (mp !== "Credito") document.getElementById("cuotas").value = 1;
+      const esCred = document.getElementById("medioPago").value === "Credito";
+      document.getElementById("bloqueCuotas").style.display = esCred ? "grid" : "none";
+      if (!esCred) document.getElementById("cuotas").value = 1;
     }
 
-    function poblarSelectoresIniciales() {
+    function poblarSelectores() {
       const selMes = document.getElementById("filtroMes");
-      const mesActual = MESES[new Date().getMonth()];
-      selMes.innerHTML = MESES.map(m => `<option value="${m}" ${m === mesActual ? "selected" : ""}>${m}</option>`).join("");
+      if (!selMes.options.length) {
+        const mesActual = MESES[new Date().getMonth()];
+        selMes.innerHTML = MESES.map(m => `<option value="${m}" ${m === mesActual ? "selected" : ""}>${m}</option>`).join("");
+      }
 
-      const anioActual = new Date().getFullYear();
-      poblarAnios([anioActual - 1, anioActual, anioActual + 1, anioActual + 2, anioActual + 3], anioActual);
-      poblarCatalogosEnSelectores();
-    }
-
-    function poblarAnios(aniosLista, seleccionado) {
       const selAnio = document.getElementById("filtroAnio");
-      const prev = Number(selAnio.value) || seleccionado;
-      const unicos = Array.from(new Set([...aniosLista, prev])).sort((a, b) => a - b);
-      selAnio.innerHTML = unicos.map(a => `<option value="${a}" ${a === (seleccionado || prev) ? "selected" : ""}>${a}</option>`).join("");
-    }
+      if (!selAnio.options.length) {
+        const y = new Date().getFullYear();
+        poblarAnios([y - 1, y, y + 1, y + 2, y + 3], y);
+      }
 
-    function poblarCatalogosEnSelectores() {
       const selCat = document.getElementById("categoria");
       const prevCat = selCat.value;
       selCat.innerHTML = categoriasData.map(c => `<option value="${c.nombre}">${c.nombre}</option>`).join("");
@@ -688,8 +1034,7 @@
 
       const subs = ["", ...subcategoriasData];
       const prevSub = document.getElementById("subcategoria").value;
-      document.getElementById("subcategoria").innerHTML =
-        subs.map(s => `<option value="${s}">${s || "(Sin subcategoría)"}</option>`).join("");
+      document.getElementById("subcategoria").innerHTML = subs.map(s => `<option value="${s}">${s || "(Sin subcategoría)"}</option>`).join("");
       if (prevSub && subs.includes(prevSub)) document.getElementById("subcategoria").value = prevSub;
 
       const projOpts = proyectosData.map(p => `<option value="${p.nombre}">${p.nombre}</option>`).join("");
@@ -697,9 +1042,9 @@
       document.getElementById("proyecto").innerHTML = projOpts;
       if (prevProj && proyectosData.some(p => p.nombre === prevProj)) document.getElementById("proyecto").value = prevProj;
 
-      const prevCfgProj = document.getElementById("cfgTopeProyecto").value;
+      const prevCfg = document.getElementById("cfgTopeProyecto").value;
       document.getElementById("cfgTopeProyecto").innerHTML = projOpts;
-      if (prevCfgProj && proyectosData.some(p => p.nombre === prevCfgProj)) document.getElementById("cfgTopeProyecto").value = prevCfgProj;
+      if (prevCfg && proyectosData.some(p => p.nombre === prevCfg)) document.getElementById("cfgTopeProyecto").value = prevCfg;
 
       const prevFiltro = document.getElementById("filtroProyecto").value;
       document.getElementById("filtroProyecto").innerHTML = `<option value="TODOS">Todos los proyectos</option>` + projOpts;
@@ -708,79 +1053,67 @@
       }
     }
 
+    function poblarAnios(lista, sel) {
+      const el = document.getElementById("filtroAnio");
+      const actual = Number(el.value) || sel;
+      const unicos = Array.from(new Set([...lista, actual])).sort((a, b) => a - b);
+      el.innerHTML = unicos.map(a => `<option value="${a}" ${a === (sel || actual) ? "selected" : ""}>${a}</option>`).join("");
+    }
+
     function sincronizarTipoPorCategoria() {
-      const found = categoriasData.find(c => c.nombre === document.getElementById("categoria").value);
-      if (found && found.tipo) document.getElementById("tipo").value = found.tipo;
+      const cat = categoriasData.find(c => c.nombre === document.getElementById("categoria").value);
+      if (cat && cat.tipo) document.getElementById("tipo").value = cat.tipo;
     }
 
     function aplicarRepartoProyecto() {
-      const found = proyectosData.find(p => p.nombre === document.getElementById("proyecto").value);
-      if (found && found.repartoDefault) document.getElementById("reparto").value = found.repartoDefault;
+      const proj = proyectosData.find(p => p.nombre === document.getElementById("proyecto").value);
+      if (proj && proj.repartoDefault) document.getElementById("reparto").value = proj.repartoDefault;
     }
 
-    // --- IA por Voz ---
     function dictarConIA() {
-      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRecognition) {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
         document.getElementById("vozEstado").textContent = "Este navegador no soporta micrófono directo.";
         return;
       }
-      const rec = new SpeechRecognition();
+      const rec = new SR();
       rec.lang = "es-AR";
       document.getElementById("vozEstado").textContent = "🎤 Escuchando...";
       rec.onresult = async (e) => {
         const frase = e.results[0][0].transcript;
-        document.getElementById("vozEstado").textContent = `Analizando con IA: "${frase}"...`;
+        document.getElementById("vozEstado").textContent = `Interpretando: "${frase}"...`;
         try {
-          const res = await fetch(API_URL, {
-            method: "POST",
-            body: JSON.stringify({ accion: "parsear_voz", texto: frase })
-          });
-          const data = await res.json();
+          const r = await fetch(API_URL, { method: "POST", body: JSON.stringify({ accion: "parsear_voz", texto: frase }) });
+          const data = await r.json();
           if (data.ok && data.parsed && !data.parsed.error) {
-            aplicarResultadoIA(data.parsed, frase);
+            const p = data.parsed;
+            if (p.monto) document.getElementById("monto").value = Math.round(p.monto);
+            if (p.pagador) seleccionarChipPagador(p.pagador);
+            if (p.proyecto) document.getElementById("proyecto").value = p.proyecto;
+            if (p.tipo) document.getElementById("tipo").value = p.tipo;
+            if (p.categoria) document.getElementById("categoria").value = p.categoria;
+            if (p.subcategoria) document.getElementById("subcategoria").value = p.subcategoria;
+            if (p.medioPago) { document.getElementById("medioPago").value = p.medioPago; toggleCuotas(); }
+            if (p.cuotas && p.cuotas > 1) { document.getElementById("medioPago").value = "Credito"; toggleCuotas(); document.getElementById("cuotas").value = p.cuotas; }
+            if (p.reparto) document.getElementById("reparto").value = p.reparto;
+            document.getElementById("comentario").value = p.comentario || frase;
+            document.getElementById("confirmDetalleIA").textContent = `${fmt(p.monto)} · ${p.categoria || ""} · Pagó: ${p.pagador || pagadorActual}`;
+            document.getElementById("confirmBoxIA").style.display = "block";
+            document.getElementById("vozEstado").textContent = "";
           } else {
             document.getElementById("comentario").value = frase;
-            document.getElementById("vozEstado").textContent = "Transcripción lista (revisá los campos).";
+            document.getElementById("vozEstado").textContent = "Anotado en comentario; revisá los campos.";
           }
-        } catch (err) {
+        } catch {
           document.getElementById("comentario").value = frase;
-          document.getElementById("vozEstado").textContent = "Sin conexión para IA; quedó anotado en comentario.";
+          document.getElementById("vozEstado").textContent = "Sin conexión para IA; quedó en comentario.";
         }
       };
       rec.start();
     }
 
-    function aplicarResultadoIA(p, fraseOriginal) {
-      if (p.monto) document.getElementById("monto").value = Math.round(p.monto);
-      if (typeof p.fechaOffsetDias === "number") setOffsetDias(p.fechaOffsetDias);
-      if (p.pagador) setPagador(p.pagador);
-      if (p.proyecto) document.getElementById("proyecto").value = p.proyecto;
-      if (p.tipo) document.getElementById("tipo").value = p.tipo;
-      if (p.categoria) document.getElementById("categoria").value = p.categoria;
-      if (p.subcategoria) document.getElementById("subcategoria").value = p.subcategoria;
-      if (p.medioPago) {
-        document.getElementById("medioPago").value = p.medioPago;
-        toggleCuotas();
-      }
-      if (p.cuotas && p.cuotas > 1) {
-        document.getElementById("medioPago").value = "Credito";
-        toggleCuotas();
-        document.getElementById("cuotas").value = p.cuotas;
-      }
-      if (p.reparto) document.getElementById("reparto").value = p.reparto;
-      document.getElementById("comentario").value = p.comentario || fraseOriginal;
-
-      const cuotasTxt = (p.cuotas && p.cuotas > 1) ? ` · ${p.cuotas} cuotas` : "";
-      document.getElementById("confirmDetalleIA").textContent =
-        `${fmt(p.monto)}${cuotasTxt} · ${p.categoria || ""} (${p.proyecto || "Mensual"}) · ${p.medioPago || "Efectivo"} · Pagó: ${p.pagador || pagadorActual}`;
-      document.getElementById("confirmBoxIA").style.display = "block";
-      document.getElementById("vozEstado").textContent = "";
-    }
-
     function cerrarConfirmIA() { document.getElementById("confirmBoxIA").style.display = "none"; }
 
-    // --- Cola Offline ---
     function obtenerColaOffline() {
       try { return JSON.parse(localStorage.getItem(OFFLINE_KEY) || "[]"); } catch { return []; }
     }
@@ -790,18 +1123,13 @@
     }
     function actualizarBannerOffline() {
       const cola = obtenerColaOffline();
-      const banner = document.getElementById("offlineBanner");
-      if (cola.length > 0) {
-        banner.style.display = "block";
-        document.getElementById("offlineTexto").textContent = `${cola.length} movimiento(s) guardados offline`;
-      } else {
-        banner.style.display = "none";
-      }
+      const b = document.getElementById("offlineBanner");
+      b.style.display = cola.length ? "block" : "none";
+      if (cola.length) document.getElementById("offlineTexto").textContent = `${cola.length} movimiento(s) offline`;
     }
+
     async function enviarOEncolar(payload) {
-      if (!API_URL.startsWith("http")) {
-        return { error: "Configurá primero tu URL de Web App en API_URL dentro de index.html." };
-      }
+      if (!API_URL.startsWith("http")) return { error: "Pegá primero tu URL /exec en API_URL." };
       if (!navigator.onLine) {
         const cola = obtenerColaOffline();
         cola.push(payload);
@@ -809,41 +1137,31 @@
         return { offline: true };
       }
       try {
-        await fetch(API_URL, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
-        });
+        await fetch(API_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
         return { offline: false };
-      } catch (e) {
+      } catch {
         const cola = obtenerColaOffline();
         cola.push(payload);
         guardarColaOffline(cola);
         return { offline: true };
       }
     }
+
     async function sincronizarColaOffline() {
       const cola = obtenerColaOffline();
       if (!cola.length || !navigator.onLine || !API_URL.startsWith("http")) return;
       for (const item of cola) {
-        await fetch(API_URL, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(item)
-        });
+        await fetch(API_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/json" }, body: JSON.stringify(item) });
       }
       guardarColaOffline([]);
-      setTimeout(cargarEstado, 800);
+      setTimeout(cargarEstado, 750);
     }
 
-    // --- Guardar / Editar / Borrar ---
     async function guardarMovimiento() {
       cerrarConfirmIA();
       const monto = Number(document.getElementById("monto").value);
       if (!monto) {
-        document.getElementById("estado").textContent = "Ingresá un monto válido.";
+        document.getElementById("estadoCarga").textContent = "Ingresá un monto.";
         return;
       }
       const editId = document.getElementById("editId").value;
@@ -864,64 +1182,27 @@
         reparto: document.getElementById("reparto").value,
         comentario: document.getElementById("comentario").value.trim()
       };
-
-      document.getElementById("estado").textContent = "Guardando...";
       const res = await enviarOEncolar(payload);
-      if (res.error) {
-        document.getElementById("estado").textContent = res.error;
-        return;
-      }
-      cancelarEdicion();
-      document.getElementById("estado").textContent = res.offline
-        ? "Sin internet: guardado en cola offline."
-        : "¡Listo! Actualizando...";
+      if (res.error) { document.getElementById("estadoCarga").textContent = res.error; return; }
+      cerrarModal();
       if (!res.offline) setTimeout(cargarEstado, 750);
     }
 
-    function prepararEdicion(m) {
-      cambiarTab("inicio");
-      document.getElementById("editId").value = m.id;
-      document.getElementById("tituloForm").textContent = "✏️ Editando movimiento";
-      document.getElementById("btnGuardarMov").textContent = "Guardar cambios";
-      document.getElementById("btnCancelarEdit").style.display = "inline-block";
-      document.getElementById("fecha").value = m.fecha;
-      setPagador(m.pagador);
-      document.getElementById("monto").value = m.monto;
-      document.getElementById("proyecto").value = m.proyecto;
-      document.getElementById("tipo").value = m.tipo;
-      document.getElementById("categoria").value = m.categoria;
-      document.getElementById("subcategoria").value = m.subcategoria || "";
-      document.getElementById("medioPago").value = m.medioPago;
-      toggleCuotas();
-      document.getElementById("reparto").value = m.reparto;
-      document.getElementById("statusCuota").value = m.status;
-      document.getElementById("comentario").value = m.comentario || "";
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
-    function cancelarEdicion() {
-      document.getElementById("editId").value = "";
-      document.getElementById("tituloForm").textContent = "Nuevo movimiento";
-      document.getElementById("btnGuardarMov").textContent = "Guardar movimiento";
-      document.getElementById("btnCancelarEdit").style.display = "none";
-      document.getElementById("monto").value = "";
-      document.getElementById("comentario").value = "";
-      document.getElementById("cuotas").value = 1;
-      toggleCuotas();
-      setOffsetDias(0);
-      setPagador(cargadoPor);
-    }
-
-    async function borrarMovimiento(id, grupoCuotaId) {
+    async function borrarDesdeModal() {
+      if (!movEnEdicion) return;
       let borrarTodoGrupo = false;
-      if (grupoCuotaId) {
-        borrarTodoGrupo = confirm(
-          "Este gasto forma parte de un plan de cuotas.\nAceptar = borrar TODAS las cuotas\nCancelar = borrar SOLO esta cuota"
-        );
-      } else {
-        if (!confirm("¿Seguro que querés borrar este movimiento?")) return;
+      if (movEnEdicion.grupoCuotaId) {
+        borrarTodoGrupo = confirm("Es un plan de cuotas.\nAceptar = borrar TODAS las cuotas\nCancelar = borrar SOLO esta cuota");
+      } else if (!confirm("¿Borrar este movimiento?")) {
+        return;
       }
-      await enviarOEncolar({ accion: "borrar_movimiento", id, grupoCuotaId, borrarTodoGrupo });
+      await enviarOEncolar({
+        accion: "borrar_movimiento",
+        id: movEnEdicion.id,
+        grupoCuotaId: movEnEdicion.grupoCuotaId || "",
+        borrarTodoGrupo
+      });
+      cerrarModal();
       setTimeout(cargarEstado, 750);
     }
 
@@ -929,14 +1210,10 @@
       if (!balanceActualYeri) return;
       const quienPaga = balanceActualYeri > 0 ? "Fati" : "Yeri";
       const sugerido = Math.abs(Math.round(balanceActualYeri));
-      const inputMonto = prompt(
-        `Saldar compensación: ${quienPaga} le transfiere a ${quienPaga === "Fati" ? "Yeri" : "Fati"}.\nIngresá el monto a saldar ($):`,
-        String(sugerido)
-      );
-      if (inputMonto === null) return;
-      const monto = Math.abs(Number(inputMonto) || 0);
+      const val = prompt(`${quienPaga} transfiere a ${quienPaga === "Fati" ? "Yeri" : "Fati"}. Monto ($):`, String(sugerido));
+      if (val === null) return;
+      const monto = Math.abs(Number(val) || 0);
       if (!monto) return;
-
       await enviarOEncolar({ accion: "saldar_compensacion", quienPaga, monto, cargadoPor });
       setTimeout(cargarEstado, 750);
     }
@@ -944,21 +1221,20 @@
     async function registrarCajaChica() {
       const monto = Number(document.getElementById("cajaMonto").value);
       if (!monto) return;
-      await enviarOEncolar({
-        accion: "caja_chica",
-        persona: document.getElementById("cajaPersona").value,
-        monto
-      });
+      await enviarOEncolar({ accion: "caja_chica", persona: document.getElementById("cajaPersona").value, monto });
       document.getElementById("cajaMonto").value = "";
       setTimeout(cargarEstado, 750);
     }
 
     async function guardarTopeProyecto() {
-      const proyecto = document.getElementById("cfgTopeProyecto").value;
-      const tipo = document.getElementById("cfgTopeTipo").value;
       const topeTotal = Number(document.getElementById("cfgTopeValor").value);
       if (!topeTotal) return;
-      await enviarOEncolar({ accion: "guardar_limite_proyecto", proyecto, tipo, topeTotal });
+      await enviarOEncolar({
+        accion: "guardar_limite_proyecto",
+        proyecto: document.getElementById("cfgTopeProyecto").value,
+        tipo: document.getElementById("cfgTopeTipo").value,
+        topeTotal
+      });
       document.getElementById("cfgTopeValor").value = "";
       document.getElementById("estadoConfig").textContent = "Tope guardado.";
       setTimeout(cargarEstado, 750);
@@ -997,127 +1273,95 @@
       setTimeout(cargarEstado, 750);
     }
 
-    // --- Renderizado ---
     function renderTodo(data) {
-      if (data.catalogo && data.catalogo.categorias && data.catalogo.categorias.length) {
-        categoriasData = data.catalogo.categorias;
-      }
-      if (data.catalogo && data.catalogo.subcategorias && data.catalogo.subcategorias.length) {
-        subcategoriasData = data.catalogo.subcategorias;
-      }
-      if (data.proyectos && data.proyectos.length) {
-        proyectosData = data.proyectos;
-      }
-
-      if (data.resumen && Array.isArray(data.resumen.aniosDisponibles)) {
-        poblarAnios(data.resumen.aniosDisponibles, Number(data.anio));
-      }
-      poblarCatalogosEnSelectores();
+      if (data.catalogo?.categorias?.length) categoriasData = data.catalogo.categorias;
+      if (data.catalogo?.subcategorias?.length) subcategoriasData = data.catalogo.subcategorias;
+      if (data.proyectos?.length) proyectosData = data.proyectos;
+      if (Array.isArray(data.resumen?.aniosDisponibles)) poblarAnios(data.resumen.aniosDisponibles, Number(data.anio));
+      poblarSelectores();
 
       const pY = Math.round((data.ingresosMes.propYeri || 0.63) * 100);
       const pF = Math.round((data.ingresosMes.propFati || 0.37) * 100);
-      document.getElementById("ratioBadge").textContent = `Yeri ${pY}% / Fati ${pF}%`;
-      document.getElementById("subtituloPeriodo").textContent = `${data.mes} ${data.anio}`;
-
-      const contTopes = document.getElementById("contenedorTopes");
-      contTopes.innerHTML = (data.resumen.evaluacionTopes || []).map(t => {
-        const pctTot = Math.min(100, Math.round((t.gastadoTotal / (t.topeTotal || 1)) * 100));
-        const pctY = Math.min(100, Math.round((t.gastadoYeri / (t.cupoYeri || 1)) * 100));
-        const pctF = Math.min(100, Math.round((t.gastadoFati / (t.cupoFati || 1)) * 100));
-        const clsTot = pctTot >= 100 ? "over" : (pctTot >= 80 ? "warn" : "");
-        return `
-          <div style="margin-bottom:12px;">
-            <div class="row between" style="font-size:13px;">
-              <strong>${t.proyecto} · ${t.tipo}</strong>
-              <span><b>${fmt(t.gastadoTotal)}</b> / ${fmt(t.topeTotal)} (${pctTot}%)</span>
-            </div>
-            <div class="bar-wrap"><div class="bar ${clsTot}" style="width:${pctTot}%"></div></div>
-            <div class="grid2" style="font-size:11px;">
-              <div>
-                Yeri: <b>${fmt(t.gastadoYeri)}</b> / ${fmt(t.cupoYeri)}
-                <div class="bar-wrap"><div class="bar yeri" style="width:${pctY}%"></div></div>
-              </div>
-              <div>
-                Fati: <b>${fmt(t.gastadoFati)}</b> / ${fmt(t.cupoFati)}
-                <div class="bar-wrap"><div class="bar fati" style="width:${pctF}%"></div></div>
-              </div>
-            </div>
-          </div>`;
-      }).join("");
+      document.getElementById("ratioBadge").textContent = `${pY}% / ${pF}%`;
+      document.getElementById("etiquetaPeriodo").textContent = `${data.mes} ${data.anio}`;
 
       balanceActualYeri = data.resumen.balanceNetoYeri || 0;
       const absSaldo = fmt(Math.abs(balanceActualYeri));
-      document.getElementById("balanceTexto").textContent = Math.abs(balanceActualYeri) < 10
-        ? "Balance entre nosotras: $0 (al día)"
-        : (balanceActualYeri > 0 ? `Fati le debe ${absSaldo} a Yeri` : `Yeri le debe ${absSaldo} a Fati`);
+      document.getElementById("balanceHero").textContent = Math.abs(balanceActualYeri) < 10
+        ? "Están al día"
+        : (balanceActualYeri > 0 ? `Fati → Yeri: ${absSaldo}` : `Yeri → Fati: ${absSaldo}`);
       document.getElementById("btnSaldar").style.display = Math.abs(balanceActualYeri) >= 10 ? "inline-block" : "none";
+
+      document.getElementById("contenedorTopes").innerHTML = (data.resumen.evaluacionTopes || []).map(t => {
+        const pct = Math.min(100, Math.round((t.gastadoTotal / (t.topeTotal || 1)) * 100));
+        const cls = pct >= 100 ? "over" : (pct >= 80 ? "warn" : "");
+        return `
+          <div style="margin-bottom:8px;">
+            <div class="row between" style="font-size:13px;">
+              <span><strong>${t.proyecto}</strong> · ${t.tipo}</span>
+              <span><b>${fmt(t.gastadoTotal)}</b> / ${fmt(t.topeTotal)}</span>
+            </div>
+            <div class="bar-wrap"><div class="bar ${cls}" style="width:${pct}%"></div></div>
+          </div>`;
+      }).join("");
 
       const dispY = (data.cajaChica.ingYeri || 0) - (data.resumen.efectivoDisponible.efGastadoYeri || 0);
       const dispF = (data.cajaChica.ingFati || 0) - (data.resumen.efectivoDisponible.efGastadoFati || 0);
-      document.getElementById("cajaChicaTexto").innerHTML =
-        `Efectivo disponible → Yeri: <b>${fmt(dispY)}</b> · Fati: <b>${fmt(dispF)}</b>`;
+      document.getElementById("cajaChicaResumen").innerHTML = `Yeri: <b>${fmt(dispY)}</b> · Fati: <b>${fmt(dispF)}</b>`;
 
-      document.getElementById("listaProyectosProgreso").innerHTML =
-        (data.resumen.proyectosProgreso || []).map(p => {
-          const pct = p.presupuesto > 0 ? Math.min(100, Math.round((p.gastado / p.presupuesto) * 100)) : 0;
-          const rest = Math.max(0, p.presupuesto - p.gastado);
-          return `
-            <div style="margin-bottom:12px; font-size:12px;">
-              <div class="row between">
-                <strong>${p.nombre}</strong>
-                <span>Llevamos: <b>${fmt(p.gastado)}</b> ${p.presupuesto > 0 ? `/ ${fmt(p.presupuesto)} (Resta ${fmt(rest)})` : ""}</span>
-              </div>
-              ${p.presupuesto > 0 ? `<div class="bar-wrap"><div class="bar" style="width:${pct}%"></div></div>` : ""}
-              <div class="muted">Aportado → Yeri: ${fmt(p.yeri)} · Fati: ${fmt(p.fati)}</div>
-            </div>`;
-        }).join("") || `<span class="muted">Sin proyectos activos.</span>`;
+      document.getElementById("listaProyectos").innerHTML = (data.resumen.proyectosProgreso || []).map(p => {
+        const pct = p.presupuesto > 0 ? Math.min(100, Math.round((p.gastado / p.presupuesto) * 100)) : 0;
+        return `
+          <div style="margin-bottom:12px; font-size:13px;">
+            <div class="row between"><strong>${p.nombre}</strong><span><b>${fmt(p.gastado)}</b>${p.presupuesto > 0 ? " / " + fmt(p.presupuesto) : ""}</span></div>
+            ${p.presupuesto > 0 ? `<div class="bar-wrap"><div class="bar" style="width:${pct}%"></div></div>` : ""}
+            <div class="muted">Yeri: ${fmt(p.yeri)} · Fati: ${fmt(p.fati)}</div>
+          </div>`;
+      }).join("");
 
-      // Reporte Mensual por Categoría y Medio de Pago
       const cats = data.resumen.porCategoria || [];
       const maxCat = cats.length ? Math.max(...cats.map(c => c.total)) : 1;
-      document.getElementById("reporteMensualCategorias").innerHTML = cats.length ? cats.map(c => {
+      document.getElementById("reporteCategorias").innerHTML = cats.length ? cats.map(c => {
         const pct = Math.max(4, Math.round((c.total / (maxCat || 1)) * 100));
-        return `
-          <div style="margin-bottom:8px; font-size:12px;">
-            <div class="row between"><span>${c.nombre}</span><b>${fmt(c.total)}</b></div>
-            <div class="bar-wrap"><div class="bar" style="width:${pct}%"></div></div>
-          </div>`;
-      }).join("") : `<span class="muted">Sin gastos en este período/filtro.</span>`;
+        return `<div style="margin-bottom:8px; font-size:12px;"><div class="row between"><span>${ICONOS_CAT[c.nombre] || "•"} ${c.nombre}</span><b>${fmt(c.total)}</b></div><div class="bar-wrap"><div class="bar" style="width:${pct}%"></div></div></div>`;
+      }).join("") : `<span class="muted">Sin gastos en este mes.</span>`;
 
       const medios = data.resumen.porMedioPago || [];
-      document.getElementById("reporteMediosPago").innerHTML = medios.length ? medios.map(m =>
+      document.getElementById("reporteMedios").innerHTML = medios.length ? medios.map(m =>
         `<div class="row between" style="font-size:12px; padding:4px 0;"><span>${m.medio}</span><b>${fmt(m.total)}</b></div>`
       ).join("") : `<span class="muted">Sin datos.</span>`;
 
-      // Reporte Anual
       const anual = data.resumen.reporteAnual || [];
-      const totalAnual = anual.reduce((acc, row) => acc + (row.total || 0), 0);
-      document.getElementById("totalAnualBadge").textContent = `${data.anio}: ${fmt(totalAnual)}`;
-      document.getElementById("tablaReporteAnual").innerHTML = anual.map(row => `
+      const totAnual = anual.reduce((acc, r) => acc + (r.total || 0), 0);
+      document.getElementById("totalAnualBadge").textContent = `${data.anio}: ${fmt(totAnual)}`;
+      document.getElementById("tablaAnual").innerHTML = anual.map(r => `
         <tr>
-          <td><strong>${row.mes.slice(0, 3)}</strong></td>
-          <td class="num">${fmt(row.fijo)}</td>
-          <td class="num">${fmt(row.variable)}</td>
-          <td class="num"><strong>${fmt(row.total)}</strong></td>
+          <td><strong>${r.mes.slice(0, 3)}</strong></td>
+          <td class="num">${fmt(r.fijo)}</td>
+          <td class="num">${fmt(r.variable)}</td>
+          <td class="num"><strong>${fmt(r.total)}</strong></td>
         </tr>
       `).join("");
 
       const movs = data.resumen.movimientosMes || [];
-      document.getElementById("listaMovimientos").innerHTML = movs.length ? movs.map(m => `
-        <div class="mov-item">
-          <div class="row between">
-            <div>
-              <b>${fmt(m.monto)}</b> · ${m.categoria}${m.subcategoria ? " / " + m.subcategoria : ""}
-              <span class="pill ${m.status === "Pendiente" ? "pend" : ""}">${m.cuota !== "1/1" ? "Cuota " + m.cuota + " · " : ""}${m.status}</span>
+      document.getElementById("listaMovimientos").innerHTML = movs.length ? movs.map(m => {
+        const icon = ICONOS_CAT[m.categoria] || "💳";
+        const detalle = [m.subcategoria, m.comentario, m.cuota !== "1/1" ? "Cuota " + m.cuota : ""].filter(Boolean).join(" · ");
+        return `
+          <div class="feed-row" onclick='abrirModalEditar(${JSON.stringify(m)})'>
+            <div class="feed-left">
+              <div class="cat-avatar">${icon}</div>
+              <div style="min-width:0;">
+                <div class="feed-title">${m.categoria} <span class="muted">· ${m.pagador}</span></div>
+                <div class="feed-sub">${m.fecha}${detalle ? " · " + detalle : ""}</div>
+              </div>
             </div>
-            <div class="row">
-              <button type="button" class="mini secondary" onclick='prepararEdicion(${JSON.stringify(m)})'>✏️</button>
-              <button type="button" class="mini danger" onclick="borrarMovimiento('${m.id}','${m.grupoCuotaId || ""}')">🗑️</button>
+            <div class="feed-amount">
+              <div>${fmt(m.monto)}</div>
+              ${m.status === "Pendiente" ? `<span class="pill pend">Pendiente</span>` : `<span class="muted">${m.proyecto}</span>`}
             </div>
-          </div>
-          <div class="muted">${m.fecha} · ${m.proyecto} (${m.tipo}) · Pagó: <b>${m.pagador}</b> · ${m.medioPago}${m.comentario ? " · " + m.comentario : ""}</div>
-        </div>
-      `).join("") : `<span class="muted">Sin movimientos en este mes/filtro.</span>`;
+          </div>`;
+      }).join("") : `<div class="muted" style="padding:12px 0;">Sin movimientos en este mes. Tocá <b>+</b> para cargar el primero.</div>`;
     }
 
     async function cargarEstado() {
@@ -1125,24 +1369,21 @@
       const mes = document.getElementById("filtroMes").value;
       const anio = document.getElementById("filtroAnio").value;
       const proyecto = document.getElementById("filtroProyecto").value;
-      const tipo = document.getElementById("filtroTipo").value;
-      const pagador = document.getElementById("filtroPagador").value;
       try {
-        const url = `${API_URL}?anio=${anio}&mes=${encodeURIComponent(mes)}&proyecto=${encodeURIComponent(proyecto)}&tipo=${encodeURIComponent(tipo)}&pagador=${encodeURIComponent(pagador)}`;
-        const res = await fetch(url);
+        const res = await fetch(`${API_URL}?anio=${anio}&mes=${encodeURIComponent(mes)}&proyecto=${encodeURIComponent(proyecto)}`);
         const data = await res.json();
         if (data.ok) renderTodo(data);
-      } catch (e) {}
+      } catch { }
     }
 
     window.addEventListener("online", sincronizarColaOffline);
     cargarEstilosGuardados();
-    poblarSelectoresIniciales();
-    setOffsetDias(0);
-    setCargador(cargadoPor);
+    actualizarEtiquetaPerfil();
+    poblarSelectores();
     actualizarBannerOffline();
     sincronizarColaOffline();
     cargarEstado();
   </script>
 </body>
+
 </html>
