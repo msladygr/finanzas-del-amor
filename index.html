@@ -584,16 +584,25 @@
         </div>
       </div>
       <div class="grid-2" id="proyectosGrid"></div>
+      
+      <div class="card" style="margin-top:22px; border-style:dashed;">
+        <div class="card-title">
+          <span>🗑 Papelera de Proyectos Eliminados (<span id="papeleraPrjCount">0</span>)</span>
+          <small style="color:var(--text-muted);">Los proyectos eliminados quedan acá hasta que decidas restaurarlos</small>
+        </div>
+        <div id="papeleraProyectosGrid" class="grid-2" style="margin-bottom:0;"></div>
+      </div>
+
     </section>
 
     <!-- ========================================================================
-         TAB 4: PRÓXIMOS MESES (CUOTAS COMPROMETIDAS + FIJOS ESTIMADOS + SEMÁFORO)
+         TAB 4: PRÓXIMOS MESES (SOLO MESES FUTUROS/ACTUALES + ESTIMACIÓN REALISTA)
          ======================================================================== -->
     <section id="tab-proyeccion" class="tab-panel hidden">
       <div class="card" style="margin-bottom:16px;">
         <div class="card-title">
-          <span title="Proyección financiera combinando las cuotas pendientes ya cargadas más los gastos fijos estimados de cada mes">
-            📅 Compromiso de Próximos Meses (Cuotas Pendientes + Estimados Fijos)
+          <span title="Proyección de meses próximos (desde el mes actual hacia adelante, excluyendo meses pasados)">
+            📅 Próximos Meses (Cuotas Pendientes + Fijos Estimados + Variables Proyectados)
           </span>
           <div style="display:flex; gap:8px; align-items:center;">
             <label style="font-size:12px; color:var(--text-muted);">Año:</label>
@@ -605,7 +614,7 @@
           </div>
         </div>
         <p style="font-size:13px; color:var(--text-muted); margin-bottom:14px;">
-          El semáforo evalúa cuánto representa el total comprometido (<strong>Cuotas pendientes + Gastos fijos estimados</strong>) sobre los ingresos mensuales configurados de Yeri y Fati.
+          Muestra únicamente los <strong>meses próximos</strong> (desde el mes actual en adelante; no incluye meses anteriores). Para evitar una lectura engañosa de "holgado", suma <strong>Cuotas pendientes + Fijos estimados + Tope variable estimado</strong> (o el gasto real ya ejecutado si supera la estimación) frente a los ingresos del hogar.
         </p>
         <div class="table-wrap">
           <table>
@@ -615,10 +624,11 @@
                 <th class="num" title="Suma de sueldos de Yeri y Fati configurados para ese mes">Ingresos Hogar</th>
                 <th class="num" title="Suma de cuotas pendientes en Movimientos para ese mes">Cuotas Pendientes</th>
                 <th class="num" title="Suma de montos en Estimados_Fijos para ese mes">Fijos Estimados</th>
-                <th class="num" title="Cuotas + Fijos Estimados">Total Comprometido</th>
-                <th class="num" title="Porcentaje del ingreso mensual comprometido">% Compromiso</th>
-                <th class="num" title="Saldo libre estimado para variables y ahorro">Margen Libre</th>
-                <th>Semáforo</th>
+                <th class="num" title="Tope variable estimado o real ejecutado del mes">Variables Est. / Real</th>
+                <th class="num" title="Cuotas pendientes + Fijos estimados + Variables proyectados">Total Proyectado</th>
+                <th class="num" title="Porcentaje del ingreso mensual cubierto por el total proyectado">% sobre Ingresos</th>
+                <th class="num" title="Diferencia entre ingresos y total proyectado">Saldo Proyectado</th>
+                <th>Lectura Realista</th>
               </tr>
             </thead>
             <tbody id="proyeccionTableBody"></tbody>
@@ -2322,10 +2332,34 @@
     function renderProyeccion() {
       const anio = Number(document.getElementById('proyAnioSelect').value) || 2026;
       const tbody = document.getElementById('proyeccionTableBody');
+      const now = new Date();
+      const curYear = now.getFullYear();
+      const curMonthIdx = now.getMonth();
+
+      // Solo meses próximos (desde el mes actual en adelante; nunca meses pasados)
+      const mesesProximos = MESES.filter((_, idx) => {
+        if (anio < curYear) return false;
+        if (anio > curYear) return true;
+        return idx >= curMonthIdx;
+      });
+
+      if (!mesesProximos.length) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="9" style="text-align:center; padding:18px; color:var(--text-muted);">
+              No hay meses próximos en ${anio} (los meses anteriores a ${MESES[curMonthIdx]} ${curYear} no se muestran en "Próximos Meses"). Seleccioná un año futuro o actual.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
       const lastIng = state.ingresos[state.ingresos.length - 1];
       const fallbackIng = lastIng ? (Number(lastIng.sueldoYeri) + Number(lastIng.sueldoFati)) : 5793218;
+      const defTopeVarObj = state.limitesProyecto.find(l => l.proyecto === 'Gastos Mensuales' && l.tipo === 'Variable');
+      const defTopeVar = defTopeVarObj ? Number(defTopeVarObj.topeTotal) : 750000;
 
-      tbody.innerHTML = MESES.map(mes => {
+      tbody.innerHTML = mesesProximos.map(mes => {
         const ing = state.ingresos.find(i => Number(i.anio) === anio && i.mes === mes);
         const totalIng = ing ? (Number(ing.sueldoYeri) + Number(ing.sueldoFati)) : fallbackIng;
 
@@ -2337,25 +2371,33 @@
           .filter(e => Number(e.anio) === anio && e.mes === mes)
           .reduce((s, e) => s + Number(e.montoEstimado), 0);
 
-        const comprometido = cuotasPend + fijosEst;
-        const pct = totalIng > 0 ? (comprometido / totalIng) * 100 : 0;
-        const libre = totalIng - comprometido;
+        const tm = state.topesMes.find(t => Number(t.anio) === anio && t.mes === mes && t.tipo === 'Variable');
+        const topeVarMes = tm ? Number(tm.topeTotal) : defTopeVar;
+        const realVarMes = state.movimientos
+          .filter(m => Number(m.anio) === anio && m.mes === mes && m.tipo !== 'Fijo')
+          .reduce((s, m) => s + Number(m.monto), 0);
+        const varProyectado = Math.max(topeVarMes, realVarMes);
 
-        const sem = pct <= 55
-          ? `<span class="semaforo verde">● Holgado (${pct.toFixed(0)}%)</span>`
-          : pct <= 75
-            ? `<span class="semaforo amarillo">● Moderado (${pct.toFixed(0)}%)</span>`
-            : `<span class="semaforo rojo">● Ajustado (${pct.toFixed(0)}%)</span>`;
+        const proyectadoTotal = cuotasPend + fijosEst + varProyectado;
+        const pct = totalIng > 0 ? (proyectadoTotal / totalIng) * 100 : 0;
+        const saldo = totalIng - proyectadoTotal;
+
+        const sem = pct <= 80
+          ? `<span class="semaforo verde">● Dentro de estimación (${pct.toFixed(0)}%)</span>`
+          : pct <= 100
+            ? `<span class="semaforo amarillo">● Ajustado / Vigilar (${pct.toFixed(0)}%)</span>`
+            : `<span class="semaforo rojo">● Supera ingresos (${pct.toFixed(0)}%)</span>`;
 
         return `
           <tr>
-            <td><strong>${mes}</strong></td>
+            <td><strong>${mes} ${anio}</strong></td>
             <td class="num">${fmtMoney(totalIng)}</td>
             <td class="num">${fmtMoney(cuotasPend)}</td>
             <td class="num">${fmtMoney(fijosEst)}</td>
-            <td class="num"><strong>${fmtMoney(comprometido)}</strong></td>
+            <td class="num">${fmtMoney(varProyectado)}</td>
+            <td class="num"><strong>${fmtMoney(proyectadoTotal)}</strong></td>
             <td class="num">${pct.toFixed(1)}%</td>
-            <td class="num" style="color:${libre < 0 ? 'var(--danger)' : 'var(--success)'};">${fmtMoney(libre)}</td>
+            <td class="num" style="color:${saldo < 0 ? 'var(--danger)' : 'var(--success)'};">${fmtMoney(saldo)}</td>
             <td>${sem}</td>
           </tr>
         `;
@@ -2972,6 +3014,191 @@
         window.apiCall = origApiCall;
       }
     };
+
+
+    let _confirmSeguroCallback = null;
+    function askConfirmSeguro(title, message, onConfirm, danger = false) {
+      document.getElementById('confirmSeguroTitle').textContent = title || '¿Estás segura?';
+      document.getElementById('confirmSeguroMsg').textContent = message;
+      const btn = document.getElementById('btnConfirmSeguroOk');
+      btn.className = danger ? 'btn btn-danger' : 'btn btn-primary';
+      _confirmSeguroCallback = onConfirm;
+      btn.onclick = async () => {
+        closeModal('modalConfirmSeguro');
+        if (typeof _confirmSeguroCallback === 'function') {
+          await _confirmSeguroCallback();
+        }
+      };
+      openModal('modalConfirmSeguro');
+    }
+
+    renderProyectos = function() {
+      const verCerrados = document.getElementById('chkVerCerrados').checked;
+      const activosOCerrados = state.proyectos.filter(p => {
+        if (p.estado === 'Eliminado') return false;
+        return verCerrados ? true : p.estado === 'Activo';
+      });
+      const eliminados = state.proyectos.filter(p => p.estado === 'Eliminado');
+
+      document.getElementById('proyectosGrid').innerHTML = activosOCerrados.length
+        ? activosOCerrados.map(p => {
+            const movs = state.movimientos.filter(m => m.proyecto === p.nombre);
+            const pagado = movs.filter(m => m.status === 'Pagado').reduce((s, m) => s + Number(m.monto), 0);
+            const pendiente = movs.filter(m => m.status === 'Pendiente').reduce((s, m) => s + Number(m.monto), 0);
+            const aY = movs.reduce((s, m) => s + Number(m.aporteYeri), 0);
+            const aF = movs.reduce((s, m) => s + Number(m.aporteFati), 0);
+            const pct = p.presupuesto > 0 ? Math.min(100, (pagado / p.presupuesto) * 100) : 0;
+            const repLabel = p.repartoDefault === '60/40' ? 'Personalizado' : p.repartoDefault;
+            const isCerrado = p.estado === 'Cerrado';
+
+            return `
+              <div class="card" style="${isCerrado ? 'opacity:0.82; border-style:dashed;' : ''}">
+                <div class="card-title">
+                  <span>
+                    ${escapeHtml(p.nombre)}
+                    <span class="badge">${escapeHtml(repLabel)}</span>
+                    <span class="badge ${isCerrado ? 'pendiente' : 'pagado'}">${escapeHtml(p.estado)}</span>
+                  </span>
+                  <div style="display:flex; gap:4px; flex-wrap:wrap;">
+                    <button class="btn btn-sm" onclick="openEditProyecto('${p.id}')" title="Editar proyecto">✎ Editar</button>
+                    <button class="btn btn-sm" onclick="confirmToggleProyectoEstado('${p.id}', '${escapeHtml(p.nombre)}', '${isCerrado ? 'Activo' : 'Cerrado'}')" title="${isCerrado ? 'Re-abrir proyecto' : 'Cerrar proyecto'}">
+                      ${isCerrado ? '🔓 Re-abrir' : '🔒 Cerrar'}
+                    </button>
+                    <button class="btn btn-sm" onclick="confirmMoverProyectoPapelera('${p.id}', '${escapeHtml(p.nombre)}')" title="Enviar a la papelera">🗑</button>
+                  </div>
+                </div>
+                <p style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">${escapeHtml(p.notas || '')}</p>
+                <div style="font-size:13px; display:flex; justify-content:space-between; margin-bottom:4px;">
+                  <span>Ejecutado: <strong>${fmtMoney(pagado)}</strong></span>
+                  <span>Pendiente cuotas: <strong>${fmtMoney(pendiente)}</strong></span>
+                </div>
+                ${p.presupuesto > 0 ? `
+                  <div class="progress-wrap"><div class="progress-bar ${pct > 95 ? 'danger' : ''}" style="width:${pct}%"></div></div>
+                  <small style="color:var(--text-muted);">Presupuesto: ${fmtMoney(p.presupuesto)} (${pct.toFixed(1)}%)</small>
+                ` : ''}
+                <div style="margin-top:8px; font-size:12px; color:var(--text-muted);">
+                  Aportes totales: Yeri ${fmtMoney(aY)} · Fati ${fmtMoney(aF)}
+                </div>
+              </div>
+            `;
+          }).join('')
+        : `<p style="font-size:13px; color:var(--text-muted);">No hay proyectos visibles con el filtro actual.</p>`;
+
+      document.getElementById('papeleraPrjCount').textContent = eliminados.length;
+      document.getElementById('papeleraProyectosGrid').innerHTML = eliminados.length
+        ? eliminados.map(p => `
+            <div class="card" style="background:var(--surface-alt);">
+              <div class="card-title">
+                <span>${escapeHtml(p.nombre)} <span class="badge pendiente">En papelera</span></span>
+                <button class="btn btn-sm btn-primary" onclick="confirmRestaurarProyecto('${p.id}', '${escapeHtml(p.nombre)}')">♻ Restaurar</button>
+              </div>
+              <p style="font-size:12px; color:var(--text-muted);">${escapeHtml(p.notas || 'Sin notas')}</p>
+            </div>
+          `).join('')
+        : `<p style="font-size:13px; color:var(--text-muted);">La papelera de proyectos está vacía.</p>`;
+    };
+
+    function openEditProyecto(id) {
+      const p = state.proyectos.find(x => x.id === id);
+      if (!p) return;
+      document.getElementById('editPrjId').value = p.id;
+      document.getElementById('editPrjOldNombre').value = p.nombre;
+      document.getElementById('editPrjNombre').value = p.nombre;
+      document.getElementById('editPrjReparto').value = p.repartoDefault === '60/40' ? 'Personalizado' : (p.repartoDefault || 'Proporcional');
+      document.getElementById('editPrjPresupuesto').value = p.presupuesto || 0;
+      document.getElementById('editPrjEstado').value = p.estado === 'Cerrado' ? 'Cerrado' : 'Activo';
+      document.getElementById('editPrjNotas').value = p.notas || '';
+      document.getElementById('editPrjUpdateMovs').checked = true;
+      openModal('modalEditarProyecto');
+    }
+
+    async function submitEditarProyecto(e) {
+      e.preventDefault();
+      const payload = {
+        id: document.getElementById('editPrjId').value,
+        oldNombre: document.getElementById('editPrjOldNombre').value,
+        nombre: document.getElementById('editPrjNombre').value.trim(),
+        repartoDefault: document.getElementById('editPrjReparto').value,
+        presupuesto: Number(document.getElementById('editPrjPresupuesto').value) || 0,
+        estado: document.getElementById('editPrjEstado').value,
+        notas: document.getElementById('editPrjNotas').value.trim(),
+        actualizarMovimientos: document.getElementById('editPrjUpdateMovs').checked
+      };
+      try {
+        const res = await apiCall('editarProyecto', payload);
+        state.proyectos = res.proyectos;
+        if (res.movimientos) state.movimientos = res.movimientos;
+      } catch (err) {
+        const idx = state.proyectos.findIndex(x => x.id === payload.id);
+        if (idx >= 0) {
+          Object.assign(state.proyectos[idx], payload);
+          if (payload.actualizarMovimientos && payload.oldNombre !== payload.nombre) {
+            state.movimientos.forEach(m => { if (m.proyecto === payload.oldNombre) m.proyecto = payload.nombre; });
+          }
+        }
+        enqueueOfflineAction('editarProyecto', payload);
+      }
+      closeModal('modalEditarProyecto');
+      buildFilterDropdowns();
+      refreshAllViews();
+    }
+
+    function confirmToggleProyectoEstado(id, nombre, nuevoEstado) {
+      const accionTexto = nuevoEstado === 'Cerrado' ? 'cerrar' : 're-abrir';
+      askConfirmSeguro(
+        nuevoEstado === 'Cerrado' ? '¿Cerrar proyecto?' : '¿Re-abrir proyecto?',
+        `¿Estás segura de que querés ${accionTexto} el proyecto "${nombre}"? ${nuevoEstado === 'Cerrado' ? 'Podrás re-abrirlo cuando quieras.' : 'Volverá a estar disponible para nuevos movimientos.'}`,
+        async () => {
+          try {
+            state.proyectos = await apiCall('actualizarEstadoProyecto', { id, nuevoEstado });
+          } catch (err) {
+            const p = state.proyectos.find(x => x.id === id);
+            if (p) p.estado = nuevoEstado;
+            enqueueOfflineAction('actualizarEstadoProyecto', { id, nuevoEstado });
+          }
+          refreshAllViews();
+        },
+        false
+      );
+    }
+
+    function confirmMoverProyectoPapelera(id, nombre) {
+      askConfirmSeguro(
+        '¿Mover proyecto a la papelera?',
+        `¿Estás segura de que querés enviar "${nombre}" a la papelera? No se borrará de forma permanente y vas a poder restaurarlo desde la Papelera.`,
+        async () => {
+          try {
+            state.proyectos = await apiCall('actualizarEstadoProyecto', { id, nuevoEstado: 'Eliminado' });
+          } catch (err) {
+            const p = state.proyectos.find(x => x.id === id);
+            if (p) p.estado = 'Eliminado';
+            enqueueOfflineAction('actualizarEstadoProyecto', { id, nuevoEstado: 'Eliminado' });
+          }
+          buildFilterDropdowns();
+          refreshAllViews();
+        },
+        true
+      );
+    }
+
+    function confirmRestaurarProyecto(id, nombre) {
+      askConfirmSeguro(
+        '¿Restaurar proyecto?',
+        `¿Querés restaurar el proyecto "${nombre}" como Activo?`,
+        async () => {
+          try {
+            state.proyectos = await apiCall('actualizarEstadoProyecto', { id, nuevoEstado: 'Activo' });
+          } catch (err) {
+            const p = state.proyectos.find(x => x.id === id);
+            if (p) p.estado = 'Activo';
+            enqueueOfflineAction('actualizarEstadoProyecto', { id, nuevoEstado: 'Activo' });
+          }
+          buildFilterDropdowns();
+          refreshAllViews();
+        },
+        false
+      );
+    }
 
   </script>
 </body>
