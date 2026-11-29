@@ -2654,28 +2654,124 @@
     }
 
     function prefillSueldo(anio, mes, sY, sF) {
-      document.getElementById('inSueldoAnio').value = anio;
-      document.getElementById('inSueldoMes').value = mes;
-      document.getElementById('inSueldoYeri').value = sY;
-      document.getElementById('inSueldoFati').value = sF;
+      const inpAnio = document.getElementById('inSueldoAnio');
+      const selMes = document.getElementById('inSueldoMes');
+      const inpYeri = document.getElementById('inSueldoYeri');
+      const inpFati = document.getElementById('inSueldoFati');
+
+      if (inpAnio) inpAnio.value = anio;
+      if (selMes) selMes.value = mes;
+      if (inpYeri) inpYeri.value = sY;
+      if (inpFati) inpFati.value = sF;
+
+      if (inpYeri) {
+        inpYeri.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        inpYeri.focus();
+      }
+      showToast(`Editando sueldos de ${mes} ${anio}. Modificá los montos y tocá "Guardar Sueldo".`, 'info', 4000);
+    }
+
+    function _upsertLocalIngreso(payload) {
+      const anio = Number(payload.anio);
+      const mes = String(payload.mes || '').trim();
+      const sY = Number(payload.sueldoYeri) || 0;
+      const sF = Number(payload.sueldoFati) || 0;
+      const tot = sY + sF;
+      const pY = tot > 0 ? sY / tot : 0.5;
+      const pF = tot > 0 ? sF / tot : 0.5;
+
+      const entry = {
+        anio,
+        mes,
+        sueldoYeri: sY,
+        sueldoFati: sF,
+        propYeri: pY,
+        propFati: pF,
+        actualizado: new Date().toISOString()
+      };
+
+      const idx = state.ingresos.findIndex(x => Number(x.anio) === anio && String(x.mes).trim() === mes);
+      if (idx >= 0) {
+        state.ingresos[idx] = entry;
+      } else {
+        state.ingresos.push(entry);
+      }
     }
 
     async function saveIngresoForm(e) {
       e.preventDefault();
+      const form = e.target;
+      const submitBtn = form ? form.querySelector('button[type="submit"]') : null;
       const payload = {
         anio: Number(document.getElementById('inSueldoAnio').value),
-        mes: document.getElementById('inSueldoMes').value,
-        sueldoYeri: Number(document.getElementById('inSueldoYeri').value),
-        sueldoFati: Number(document.getElementById('inSueldoFati').value)
+        mes: String(document.getElementById('inSueldoMes').value || '').trim(),
+        sueldoYeri: Number(document.getElementById('inSueldoYeri').value) || 0,
+        sueldoFati: Number(document.getElementById('inSueldoFati').value) || 0
       };
-      state.ingresos = await apiCall('guardarConfigIngreso', payload);
-      refreshAllViews();
+
+      setButtonLoading(submitBtn, true, 'Guardando...');
+      setTopProgress(true, 35);
+      try {
+        const res = await apiCall('guardarConfigIngreso', payload);
+        if (Array.isArray(res)) {
+          state.ingresos = res;
+        } else if (res && Array.isArray(res.ingresos)) {
+          state.ingresos = res.ingresos;
+        } else {
+          _upsertLocalIngreso(payload);
+        }
+        _persistCacheSnapshot();
+        showToast(`Sueldos de ${payload.mes} ${payload.anio} guardados.`, 'info');
+      } catch (err) {
+        _upsertLocalIngreso(payload);
+        enqueueOfflineAction('guardarConfigIngreso', payload);
+        showToast('Guardado en cola offline: ' + (err && err.message ? err.message : 'sin conexión'), 'warn');
+      } finally {
+        setTopProgress(false);
+        setButtonLoading(submitBtn, false);
+        refreshAllViews();
+      }
     }
 
-    async function deleteSueldo(anio, mes) {
-      if (!confirm(`¿Eliminar configuración de sueldos de ${mes} ${anio}?`)) return;
-      state.ingresos = await apiCall('eliminarConfigIngreso', { anio, mes });
-      refreshAllViews();
+    async function _ejecutarEliminarSueldo(anio, mes) {
+      const payload = { anio: Number(anio), mes: String(mes || '').trim() };
+      setTopProgress(true, 35);
+      try {
+        const res = await apiCall('eliminarConfigIngreso', payload);
+        if (Array.isArray(res)) {
+          state.ingresos = res;
+        } else if (res && Array.isArray(res.ingresos)) {
+          state.ingresos = res.ingresos;
+        } else {
+          state.ingresos = state.ingresos.filter(
+            x => !(Number(x.anio) === payload.anio && String(x.mes).trim() === payload.mes)
+          );
+        }
+        _persistCacheSnapshot();
+        showToast(`Sueldos de ${payload.mes} ${payload.anio} eliminados.`, 'info');
+      } catch (err) {
+        state.ingresos = state.ingresos.filter(
+          x => !(Number(x.anio) === payload.anio && String(x.mes).trim() === payload.mes)
+        );
+        enqueueOfflineAction('eliminarConfigIngreso', payload);
+        showToast('Eliminado localmente (en cola offline): ' + (err && err.message ? err.message : ''), 'warn');
+      } finally {
+        setTopProgress(false);
+        refreshAllViews();
+      }
+    }
+
+    function deleteSueldo(anio, mes) {
+      if (typeof askConfirmSeguro === 'function') {
+        askConfirmSeguro(
+          '¿Eliminar sueldos del mes?',
+          `¿Querés eliminar la configuración de sueldos de ${mes} ${anio}?`,
+          async () => { await _ejecutarEliminarSueldo(anio, mes); },
+          true
+        );
+      } else {
+        _ejecutarEliminarSueldo(anio, mes);
+      }
     }
 
     function renderConfigEstimados() {
