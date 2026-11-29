@@ -418,6 +418,7 @@
           <label title="Quién realizó el pago">Pagador</label>
           <select id="f-pagador" class="filter-input" onchange="markFiltersDirty()" title="Filtrar por quién pagó">
             <option value="">Ambas (Yeri y Fati)</option>
+            <option value="Según reparto">Según reparto</option>
             <option value="Yeri">Yeri</option>
             <option value="Fati">Fati</option>
           </select>
@@ -426,10 +427,11 @@
         <!-- Tipo -->
         <div class="filter-group">
           <label title="Clasificación Fijo o Variable">Tipo de gasto</label>
-          <select id="f-tipo" class="filter-input" onchange="markFiltersDirty()" title="Filtrar por Fijo o Variable">
-            <option value="">Fijos y Variables</option>
+          <select id="f-tipo" class="filter-input" onchange="markFiltersDirty()" title="Filtrar por Fijo, Variable o Extraordinario">
+            <option value="">Todos los tipos</option>
             <option value="Fijo">Fijo</option>
             <option value="Variable">Variable</option>
+            <option value="Extraordinario">Extraordinario</option>
           </select>
         </div>
 
@@ -833,8 +835,9 @@
           <div class="form-field">
             <label>Tipo por defecto</label>
             <select id="catTipoDef">
-              <option value="Fijo">Fijo</option>
               <option value="Variable">Variable</option>
+              <option value="Fijo">Fijo</option>
+              <option value="Extraordinario">Extraordinario</option>
             </select>
           </div>
           <div class="form-field" style="justify-content:end;">
@@ -848,8 +851,9 @@
               <tr>
                 <th>Categoría</th>
                 <th>Subcategoría</th>
+                <th>Tipo Def.</th>
                 <th class="num" title="Cantidad de movimientos registrados con esta combinación">Movimientos</th>
-                <th>Acciones (Renombrar / Fusionar / Eliminar)</th>
+                <th>Acciones (ABM Completo)</th>
               </tr>
             </thead>
             <tbody id="tbodyCategorias"></tbody>
@@ -946,11 +950,12 @@
             <select id="movTipo">
               <option value="Variable">Variable</option>
               <option value="Fijo">Fijo</option>
+              <option value="Extraordinario">Extraordinario</option>
             </select>
           </div>
           <div class="form-field">
             <label>Categoría</label>
-            <input type="text" id="movCategoria" list="dlCategorias" required placeholder="ej: Supermercado" />
+            <input type="text" id="movCategoria" list="dlCategorias" required placeholder="ej: Supermercado" onchange="onMovCategoriaChange()" oninput="onMovCategoriaChange()" />
           </div>
           <div class="form-field">
             <label>Subcategoría</label>
@@ -959,6 +964,7 @@
           <div class="form-field">
             <label>Pagador</label>
             <select id="movPagador">
+              <option value="Según reparto">Según reparto</option>
               <option value="Yeri">Yeri</option>
               <option value="Fati">Fati</option>
             </select>
@@ -974,13 +980,18 @@
           </div>
           <div class="form-field">
             <label>Reparto</label>
-            <select id="movReparto">
+            <select id="movReparto" onchange="toggleCustomRepartoBox()">
               <option value="Proporcional">Proporcional (según sueldos del mes)</option>
-              <option value="60/40">60% Yeri / 40% Fati</option>
+              <option value="Personalizado">Personalizado (% Yeri / % Fati)</option>
               <option value="50/50">50% Yeri / 50% Fati</option>
               <option value="Personal_Yeri">100% Yeri</option>
               <option value="Personal_Fati">100% Fati</option>
             </select>
+            <div id="customRepartoBox" class="hidden" style="margin-top:6px; display:flex; align-items:center; gap:6px; font-size:12px;">
+              <span>Yeri %:</span>
+              <input type="number" id="movCustomPctYeri" min="0" max="100" step="1" value="60" style="width:68px; padding:4px 6px;" oninput="syncCustomFatiPct()" />
+              <span>Fati %: <strong id="lblCustomPctFati">40</strong>%</span>
+            </div>
           </div>
           <div class="form-field">
             <label id="lblCuotas">Cantidad de Cuotas</label>
@@ -1040,7 +1051,7 @@
           <label>Reparto por defecto</label>
           <select id="prjReparto">
             <option value="Proporcional">Proporcional</option>
-            <option value="60/40">60/40</option>
+            <option value="Personalizado">Personalizado</option>
             <option value="50/50">50/50</option>
             <option value="Personal_Yeri">Personal Yeri (100%)</option>
             <option value="Personal_Fati">Personal Fati (100%)</option>
@@ -1081,6 +1092,15 @@
         <div class="form-field" style="margin-bottom:10px;">
           <label>Nueva Subcategoría</label>
           <input type="text" id="renNewSub" list="dlSubcategorias" />
+        </div>
+        <div class="form-field" style="margin-bottom:10px;">
+          <label>Tipo por defecto</label>
+          <select id="renNewTipo">
+            <option value="">Mantener actual</option>
+            <option value="Variable">Variable</option>
+            <option value="Fijo">Fijo</option>
+            <option value="Extraordinario">Extraordinario</option>
+          </select>
         </div>
         <label style="display:flex; align-items:center; gap:6px; font-size:13px; cursor:pointer;">
           <input type="checkbox" id="renUpdateMovs" checked />
@@ -2716,6 +2736,243 @@
     function escapeHtml(str) {
       return String(str || '').replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
     }
+
+    function sanitizeCuota(val) {
+      if (!val) return '1/1';
+      const s = String(val).trim();
+      if (s.includes('GMT') || s.includes('hora estándar') || s.includes('Argentina')) {
+        const d = new Date(s);
+        if (!isNaN(d.getTime())) return `${d.getDate()}/${d.getMonth() + 1}`;
+        return '1/1';
+      }
+      return s;
+    }
+
+    function toggleCustomRepartoBox() {
+      const rep = document.getElementById('movReparto').value;
+      const box = document.getElementById('customRepartoBox');
+      if (!box) return;
+      if (rep === 'Personalizado') {
+        box.classList.remove('hidden');
+        syncCustomFatiPct();
+      } else {
+        box.classList.add('hidden');
+      }
+    }
+
+    function syncCustomFatiPct() {
+      const inp = document.getElementById('movCustomPctYeri');
+      const lbl = document.getElementById('lblCustomPctFati');
+      if (!inp || !lbl) return;
+      const v = Math.max(0, Math.min(100, Number(inp.value) || 0));
+      inp.value = v;
+      lbl.textContent = (100 - v).toFixed(0);
+    }
+
+    function onMovCategoriaChange() {
+      const catVal = (document.getElementById('movCategoria').value || '').trim().toLowerCase();
+      if (!catVal) return;
+      const match = state.catalogo.find(c => c.kind === 'Categoria' && String(c.nombre).trim().toLowerCase() === catVal && c.tipoDefault);
+      if (match) {
+        document.getElementById('movTipo').value = match.tipoDefault;
+      }
+    }
+
+    // Override renderMovimientos to sanitize cuota cleanly and handle "Según reparto"
+    const _origRenderMovimientos = renderMovimientos;
+    renderMovimientos = function() {
+      _origRenderMovimientos();
+      const tbody = document.getElementById('movTableBody');
+      const movs = getFilteredMovimientos();
+      const pageSize = Number(document.getElementById('movPageSize').value) || 15;
+      const totalPages = Math.max(1, Math.ceil(movs.length / pageSize));
+      if (state.movPage > totalPages) state.movPage = totalPages;
+      const start = (state.movPage - 1) * pageSize;
+      const slice = movs.slice(start, start + pageSize);
+
+      tbody.innerHTML = slice.map(m => {
+        const cuotaClean = sanitizeCuota(m.cuota);
+        const repLabel = m.reparto === '60/40' ? 'Personalizado' : m.reparto;
+        return `
+          <tr>
+            <td>${escapeHtml(m.fecha)}<br><small style="color:var(--text-muted);">${escapeHtml(m.mes)} ${m.anio}</small></td>
+            <td>
+              <strong>${escapeHtml(m.categoria)}</strong>
+              ${m.subcategoria ? `<br><small style="color:var(--text-muted);">${escapeHtml(m.subcategoria)}</small>` : ''}
+              ${m.comentario ? `<br><small style="color:var(--accent);">${escapeHtml(m.comentario)}</small>` : ''}
+            </td>
+            <td>${escapeHtml(m.proyecto)}<br><small style="color:var(--text-muted);">${escapeHtml(repLabel)}</small></td>
+            <td><span class="badge ${m.tipo === 'Fijo' ? 'fijo' : 'variable'}">${escapeHtml(m.tipo)}</span></td>
+            <td>${escapeHtml(m.pagador || 'Según reparto')}<br><small style="color:var(--text-muted);">${escapeHtml(m.medioPago)}</small></td>
+            <td class="num"><strong>${fmtMoney(m.monto)}</strong></td>
+            <td class="num">${fmtMoney(m.aporteYeri)}</td>
+            <td class="num">${fmtMoney(m.aporteFati)}</td>
+            <td>
+              <span class="badge ${m.status === 'Pagado' ? 'pagado' : 'pendiente'}">${escapeHtml(cuotaClean)} · ${escapeHtml(m.status)}</span>
+              ${m._offlinePending ? `<br><span class="badge offline-tag">⏳ Pendiente sync</span>` : ''}
+            </td>
+            <td>
+              <div style="display:flex; gap:4px; flex-wrap:wrap;">
+                ${m.status === 'Pendiente' ? `<button class="btn btn-sm btn-primary" onclick="marcarPagado('${m.id}')" title="Marcar esta cuota como Pagada">✓ Pagar</button>` : ''}
+                <button class="btn btn-sm" onclick="duplicateMovimiento('${m.id}')" title="Duplicar este movimiento con fecha de hoy">⧉</button>
+                <button class="btn btn-sm" onclick="editMovimiento('${m.id}')" title="Editar movimiento">✎</button>
+                <button class="btn btn-sm" onclick="askDeleteMovimiento('${m.id}')" title="Eliminar movimiento">🗑</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    };
+
+    // Clean ABM for Categorías & Subcategorías without visual duplicate rows
+    renderConfigCategorias = function() {
+      const q = (document.getElementById('cfgCatSearch').value || '').toLowerCase();
+      const catTipoMap = {};
+      state.catalogo.filter(c => c.kind === 'Categoria').forEach(c => {
+        catTipoMap[c.nombre.toLowerCase()] = c.tipoDefault || 'Variable';
+      });
+
+      const subByCat = {};
+      state.catalogo.filter(c => c.kind === 'Subcategoria').forEach(c => {
+        // Associate subcategoria if seen in movements, else keep standalone
+        const seenCats = Array.from(new Set(
+          state.movimientos
+            .filter(m => (m.subcategoria || '').toLowerCase() === c.nombre.toLowerCase())
+            .map(m => m.categoria)
+            .filter(Boolean)
+        ));
+        if (seenCats.length) {
+          seenCats.forEach(catName => {
+            const k = catName.toLowerCase();
+            if (!subByCat[k]) subByCat[k] = new Set();
+            subByCat[k].add(c.nombre);
+          });
+        }
+      });
+
+      state.movimientos.forEach(m => {
+        if (!m.categoria) return;
+        const k = m.categoria.toLowerCase();
+        if (!catTipoMap[k]) catTipoMap[k] = m.tipo || 'Variable';
+        if (m.subcategoria) {
+          if (!subByCat[k]) subByCat[k] = new Set();
+          subByCat[k].add(m.subcategoria);
+        }
+      });
+
+      // Build deduplicated entries: if a category has subcategories, show each (Categoria, Subcategoria) pair;
+      // if it has no subcategories, show (Categoria, '') once.
+      const allCats = new Set([
+        ...state.catalogo.filter(c => c.kind === 'Categoria').map(c => c.nombre),
+        ...state.movimientos.map(m => m.categoria).filter(Boolean)
+      ]);
+
+      const rows = [];
+      allCats.forEach(cat => {
+        const k = cat.toLowerCase();
+        const subs = subByCat[k] ? Array.from(subByCat[k]) : [];
+        const tDef = catTipoMap[k] || 'Variable';
+        if (subs.length > 0) {
+          subs.forEach(sub => {
+            const count = state.movimientos.filter(m =>
+              m.categoria.toLowerCase() === k && (m.subcategoria || '').toLowerCase() === sub.toLowerCase()
+            ).length;
+            rows.push({ cat, sub, tipoDef: tDef, count });
+          });
+        } else {
+          const count = state.movimientos.filter(m => m.categoria.toLowerCase() === k).length;
+          rows.push({ cat, sub: '', tipoDef: tDef, count });
+        }
+      });
+
+      const filtered = rows
+        .filter(r => !q || `${r.cat} ${r.sub} ${r.tipoDef}`.toLowerCase().includes(q))
+        .sort((a, b) => a.cat.localeCompare(b.cat) || a.sub.localeCompare(b.sub));
+
+      document.getElementById('tbodyCategorias').innerHTML = filtered.map(r => `
+        <tr>
+          <td><strong>${escapeHtml(r.cat)}</strong></td>
+          <td>${escapeHtml(r.sub || '—')}</td>
+          <td><span class="badge ${r.tipoDef === 'Fijo' ? 'fijo' : 'variable'}">${escapeHtml(r.tipoDef)}</span></td>
+          <td class="num">${r.count}</td>
+          <td>
+            <div style="display:flex; gap:4px; flex-wrap:wrap;">
+              <button class="btn btn-sm" onclick="openRenameCat('${escapeHtml(r.cat)}', '${escapeHtml(r.sub)}', '${escapeHtml(r.tipoDef)}')" title="Editar nombre, tipo o fusionar">✎ Editar / Fusionar</button>
+              <button class="btn btn-sm" onclick="quickDeleteCatalogItem('${escapeHtml(r.cat)}', '${escapeHtml(r.sub)}')" title="Eliminar del catálogo">🗑</button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    };
+
+    const _origOpenRenameCat = openRenameCat;
+    openRenameCat = function(cat, sub, tipoDef = '') {
+      _origOpenRenameCat(cat, sub);
+      const sel = document.getElementById('renNewTipo');
+      if (sel) sel.value = tipoDef || '';
+    };
+
+    const _origSubmitRenameCat = submitRenameCat;
+    submitRenameCat = async function(e) {
+      e.preventDefault();
+      const selTipo = document.getElementById('renNewTipo') ? document.getElementById('renNewTipo').value : '';
+      const payload = {
+        oldCategoria: document.getElementById('renOldCat').value,
+        oldSubcategoria: document.getElementById('renOldSub').value,
+        newCategoria: document.getElementById('renNewCat').value.trim(),
+        newSubcategoria: document.getElementById('renNewSub').value.trim(),
+        tipoDefault: selTipo,
+        actualizarMovimientos: document.getElementById('renUpdateMovs').checked
+      };
+      try {
+        const res = await apiCall('renombrarFusionarCatalogo', payload);
+        state.catalogo = res.catalogo;
+        state.movimientos = res.movimientos;
+        state.estimadosFijos = res.estimadosFijos;
+        closeModal('modalRenameCat');
+        refreshDatalists();
+        refreshAllViews();
+      } catch (err) {
+        enqueueOfflineAction('renombrarFusionarCatalogo', payload);
+        closeModal('modalRenameCat');
+        showBanner('Cambio guardado en cola offline para sincronizar con Sheets.', 'warn');
+      }
+    };
+
+    async function quickDeleteCatalogItem(cat, sub) {
+      if (!confirm(`¿Eliminar "${sub ? `${cat} / ${sub}` : cat}" del catálogo?`)) return;
+      const payload = { categoria: cat, subcategoria: sub, kind: sub ? 'Subcategoria' : 'Categoria' };
+      try {
+        state.catalogo = await apiCall('eliminarCatalogo', payload);
+        refreshDatalists();
+        renderConfigCategorias();
+      } catch (err) {
+        state.catalogo = state.catalogo.filter(c => !(c.nombre === (sub || cat)));
+        enqueueOfflineAction('eliminarCatalogo', payload);
+        refreshDatalists();
+        renderConfigCategorias();
+      }
+    }
+
+    // Pass customPctYeri when reparto === 'Personalizado'
+    const _origSubmitMovimiento = submitMovimiento;
+    submitMovimiento = async function(e) {
+      const rep = document.getElementById('movReparto').value;
+      const customPct = rep === 'Personalizado' ? Number(document.getElementById('movCustomPctYeri').value) : null;
+      const origApiCall = window.apiCall;
+      window.apiCall = function(action, payload) {
+        if (action === 'guardarMovimiento' || action === 'actualizarMovimiento') {
+          payload.customPctYeri = customPct;
+        }
+        return origApiCall(action, payload);
+      };
+      try {
+        await _origSubmitMovimiento(e);
+      } finally {
+        window.apiCall = origApiCall;
+      }
+    };
+
   </script>
 </body>
 </html>
